@@ -3,6 +3,9 @@ description: "Planificación de recetas, porciones y compras."
 publish_to: 'none'
 version: 0.1.0+1
 
+workspace:
+  - packages/optimizer
+
 environment:
   sdk: ^3.14.4
 

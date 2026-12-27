@@ -1,0 +1,9 @@
+name: despensa_optimizer
+description: "Optimizador determinista de planes de comidas (Dart puro)."
+publish_to: 'none'
+version: 0.1.0
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.4

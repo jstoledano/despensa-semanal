@@ -1,4 +1,4 @@
-import 'package:despensa_semanal/main.dart';
+import 'package:despensa_semanal/presentation/despensa_semanal_app.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
