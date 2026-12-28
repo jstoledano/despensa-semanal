@@ -1,0 +1,274 @@
+import 'package:despensa_semanal/data/local/local_database.dart';
+import 'package:despensa_semanal/data/local/user_data_store.dart';
+import 'package:despensa_semanal/domain/domain.dart';
+import 'package:despensa_semanal/domain/shopping.dart';
+import 'package:despensa_semanal/domain/validation.dart';
+import 'package:drift/drift.dart';
+
+final class UserDataRepository implements UserDataStore {
+  UserDataRepository(this._database);
+
+  final LocalDatabase _database;
+
+  @override
+  Future<List<RecipePlanItem>> readPlan() async {
+    final rows = await _database.select(
+      'SELECT recipe_id, batches FROM plan_items ORDER BY position',
+    );
+    return [
+      for (final row in rows)
+        RecipePlanItem(
+          recipeId: _readString(row['recipe_id'], 'plan_items.recipe_id'),
+          batches: _readInt(row['batches'], 'plan_items.batches'),
+        ),
+    ];
+  }
+
+  @override
+  Future<void> replacePlan(Iterable<RecipePlanItem> items) {
+    final planItems = List<RecipePlanItem>.from(items);
+    final seen = <String>{};
+    for (final item in planItems) {
+      if (!seen.add(item.recipeId)) {
+        throw ArgumentError.value(item.recipeId, 'plan', 'duplicate recipe_id');
+      }
+    }
+    return _database.transaction((executor) async {
+      await executor.runCustom('DELETE FROM plan_items');
+      for (var index = 0; index < planItems.length; index++) {
+        final item = planItems[index];
+        await executor.runInsert(
+          'INSERT INTO plan_items (recipe_id, batches, position) '
+          'VALUES (?, ?, ?)',
+          [item.recipeId, item.batches, index],
+        );
+      }
+    });
+  }
+
+  @override
+  Future<List<InventoryMovement>> readMovements() async {
+    final rows = await _database.select(
+      'SELECT id, ingredient_id, kind, quantity '
+      'FROM inventory_movements ORDER BY id',
+    );
+    return [for (final row in rows) _movementFromRow(row)];
+  }
+
+  @override
+  Future<InventoryMovement> addMovement(InventoryMovement movement) {
+    return _database.transaction((executor) async {
+      final current = await _balanceFor(executor, movement.ingredientId);
+      applyInventoryMovement(current, movement);
+      await executor.runInsert(
+        'INSERT INTO inventory_movements (ingredient_id, kind, quantity) '
+        'VALUES (?, ?, ?)',
+        [movement.ingredientId, movement.kind.code, movement.delta.toJson()],
+      );
+      final idRows = await executor.runSelect(
+        'SELECT last_insert_rowid() AS id',
+        const [],
+      );
+      return movement.withId(_readInt(idRows.single['id'], 'movement_id'));
+    });
+  }
+
+  @override
+  Future<InventoryMovement?> registerPurchase({
+    required String ingredientId,
+    required Decimal requiredAmount,
+  }) {
+    return _database.transaction((executor) async {
+      final available = await _balanceFor(executor, ingredientId);
+      final net = netRequiredAmount(
+        requiredAmount: requiredAmount,
+        availableAmount: available,
+      );
+      if (net.isZero) {
+        return null;
+      }
+      final movement = InventoryMovement(
+        ingredientId: ingredientId,
+        kind: InventoryMovementKind.entry,
+        quantity: net,
+      );
+      applyInventoryMovement(available, movement);
+      await executor.runInsert(
+        'INSERT INTO inventory_movements (ingredient_id, kind, quantity) '
+        'VALUES (?, ?, ?)',
+        [ingredientId, movement.kind.code, movement.delta.toJson()],
+      );
+      await executor.runCustom(
+        'DELETE FROM shopping_marks WHERE ingredient_id = ?',
+        [ingredientId],
+      );
+      final idRows = await executor.runSelect(
+        'SELECT last_insert_rowid() AS id',
+        const [],
+      );
+      return movement.withId(_readInt(idRows.single['id'], 'movement_id'));
+    });
+  }
+
+  @override
+  Future<Set<String>> readShoppingMarks() async {
+    final rows = await _database.select(
+      'SELECT ingredient_id FROM shopping_marks ORDER BY ingredient_id',
+    );
+    return {
+      for (final row in rows)
+        _readString(row['ingredient_id'], 'shopping_marks.ingredient_id'),
+    };
+  }
+
+  @override
+  Future<void> setShoppingMark(
+    String ingredientId, {
+    required bool marked,
+  }) async {
+    validateStableId(ingredientId, field: 'ingredient_id');
+    if (marked) {
+      await _database.execute(
+        'INSERT OR IGNORE INTO shopping_marks (ingredient_id) VALUES (?)',
+        [ingredientId],
+      );
+    } else {
+      await _database.execute(
+        'DELETE FROM shopping_marks WHERE ingredient_id = ?',
+        [ingredientId],
+      );
+    }
+  }
+
+  @override
+  Future<List<IngredientPrice>> readPrices() async {
+    final rows = await _database.select(
+      'SELECT ingredient_id, brand, unit_price_mxn '
+      'FROM prices ORDER BY ingredient_id',
+    );
+    return [
+      for (final row in rows)
+        IngredientPrice(
+          ingredientId: _readString(
+            row['ingredient_id'],
+            'prices.ingredient_id',
+          ),
+          brand: _readString(row['brand'], 'prices.brand'),
+          unitPriceMxn: _parseDecimal(
+            row['unit_price_mxn'],
+            'prices.unit_price_mxn',
+          ),
+        ),
+    ];
+  }
+
+  @override
+  Future<void> savePrice(IngredientPrice price) async {
+    await _database.execute(
+      'INSERT OR REPLACE INTO prices '
+      '(ingredient_id, brand, unit_price_mxn) VALUES (?, ?, ?)',
+      [price.ingredientId, price.brand, price.unitPriceMxn.toJson()],
+    );
+  }
+
+  @override
+  Future<void> deletePrice(String ingredientId) async {
+    validateStableId(ingredientId, field: 'ingredient_id');
+    await _database.execute('DELETE FROM prices WHERE ingredient_id = ?', [
+      ingredientId,
+    ]);
+  }
+
+  @override
+  Future<Decimal?> readBudgetMxn() async {
+    final rows = await _database.select(
+      'SELECT budget_mxn FROM preferences WHERE id = 1',
+    );
+    if (rows.isEmpty || rows.single['budget_mxn'] == null) {
+      return null;
+    }
+    return _parseDecimal(rows.single['budget_mxn'], 'preferences.budget_mxn');
+  }
+
+  @override
+  Future<void> saveBudgetMxn(Decimal? budgetMxn) async {
+    if (budgetMxn != null && budgetMxn.isNegative) {
+      throw ArgumentError.value(
+        budgetMxn.toString(),
+        'budget_mxn',
+        'must be >= 0',
+      );
+    }
+    await _database.execute(
+      'INSERT OR REPLACE INTO preferences (id, budget_mxn) VALUES (1, ?)',
+      [budgetMxn?.toJson()],
+    );
+  }
+
+  Future<Decimal> _balanceFor(
+    QueryExecutor executor,
+    String ingredientId,
+  ) async {
+    final rows = await executor.runSelect(
+      'SELECT id, ingredient_id, kind, quantity '
+      'FROM inventory_movements WHERE ingredient_id = ? ORDER BY id',
+      [ingredientId],
+    );
+    var balance = Decimal.fromInt(0);
+    for (final row in rows) {
+      balance = applyInventoryMovement(balance, _movementFromRow(row));
+    }
+    return balance;
+  }
+}
+
+InventoryMovement _movementFromRow(Map<String, Object?> row) {
+  final kindText = _readString(row['kind'], 'inventory_movements.kind');
+  final delta = _parseDecimal(row['quantity'], 'inventory_movements.quantity');
+  try {
+    final kind = InventoryMovementKind.fromCode(kindText);
+    final quantity = switch (kind) {
+      InventoryMovementKind.entry => delta,
+      InventoryMovementKind.waste => -delta,
+      InventoryMovementKind.adjustment => delta,
+    };
+    return InventoryMovement(
+      id: _readInt(row['id'], 'inventory_movements.id'),
+      ingredientId: _readString(
+        row['ingredient_id'],
+        'inventory_movements.ingredient_id',
+      ),
+      kind: kind,
+      quantity: quantity,
+    );
+  } on FormatException catch (error) {
+    throw FormatException('Invalid stored movement: ${error.message}');
+  } on ArgumentError catch (error) {
+    throw FormatException('Invalid stored movement: ${error.message}');
+  }
+}
+
+String _readString(Object? value, String field) {
+  if (value is! String) {
+    throw FormatException('Stored field "$field" must be a string');
+  }
+  return value;
+}
+
+int _readInt(Object? value, String field) {
+  if (value is! int) {
+    throw FormatException('Stored field "$field" must be an integer');
+  }
+  return value;
+}
+
+Decimal _parseDecimal(Object? value, String field) {
+  if (value is! String) {
+    throw FormatException('Stored field "$field" must be decimal text');
+  }
+  try {
+    return Decimal.parse(value);
+  } on FormatException catch (error) {
+    throw FormatException('Stored field "$field" is invalid: $error');
+  }
+}

@@ -1,0 +1,129 @@
+import 'package:despensa_semanal/domain/domain.dart';
+import 'package:despensa_semanal/domain/shopping.dart';
+
+abstract interface class UserDataStore {
+  Future<List<RecipePlanItem>> readPlan();
+  Future<void> replacePlan(Iterable<RecipePlanItem> items);
+  Future<List<InventoryMovement>> readMovements();
+  Future<InventoryMovement> addMovement(InventoryMovement movement);
+  Future<InventoryMovement?> registerPurchase({
+    required String ingredientId,
+    required Decimal requiredAmount,
+  });
+  Future<Set<String>> readShoppingMarks();
+  Future<void> setShoppingMark(String ingredientId, {required bool marked});
+  Future<List<IngredientPrice>> readPrices();
+  Future<void> savePrice(IngredientPrice price);
+  Future<void> deletePrice(String ingredientId);
+  Future<Decimal?> readBudgetMxn();
+  Future<void> saveBudgetMxn(Decimal? budgetMxn);
+}
+
+final class InMemoryUserDataStore implements UserDataStore {
+  final List<RecipePlanItem> _plan = [];
+  final List<InventoryMovement> _movements = [];
+  final Set<String> _marks = {};
+  final Map<String, IngredientPrice> _prices = {};
+  Decimal? _budgetMxn;
+  int _nextMovementId = 1;
+
+  @override
+  Future<List<RecipePlanItem>> readPlan() async => List.unmodifiable(_plan);
+
+  @override
+  Future<void> replacePlan(Iterable<RecipePlanItem> items) async {
+    final seen = <String>{};
+    for (final item in items) {
+      if (!seen.add(item.recipeId)) {
+        throw ArgumentError.value(item.recipeId, 'plan', 'duplicate recipe_id');
+      }
+    }
+    _plan
+      ..clear()
+      ..addAll(items);
+  }
+
+  @override
+  Future<List<InventoryMovement>> readMovements() async =>
+      List.unmodifiable(_movements);
+
+  @override
+  Future<InventoryMovement> addMovement(InventoryMovement movement) async {
+    final current = inventoryBalanceFor(movement.ingredientId, _movements);
+    applyInventoryMovement(current, movement);
+    final stored = movement.withId(movement.id ?? _nextMovementId++);
+    _movements.add(stored);
+    return stored;
+  }
+
+  @override
+  Future<InventoryMovement?> registerPurchase({
+    required String ingredientId,
+    required Decimal requiredAmount,
+  }) async {
+    final available = inventoryBalanceFor(ingredientId, _movements);
+    final net = netRequiredAmount(
+      requiredAmount: requiredAmount,
+      availableAmount: available,
+    );
+    if (net.isZero) {
+      return null;
+    }
+    final stored = await addMovement(
+      InventoryMovement(
+        ingredientId: ingredientId,
+        kind: InventoryMovementKind.entry,
+        quantity: net,
+      ),
+    );
+    _marks.remove(ingredientId);
+    return stored;
+  }
+
+  @override
+  Future<Set<String>> readShoppingMarks() async => Set.unmodifiable(_marks);
+
+  @override
+  Future<void> setShoppingMark(
+    String ingredientId, {
+    required bool marked,
+  }) async {
+    if (marked) {
+      _marks.add(ingredientId);
+    } else {
+      _marks.remove(ingredientId);
+    }
+  }
+
+  @override
+  Future<List<IngredientPrice>> readPrices() async {
+    final prices = _prices.values.toList()
+      ..sort((a, b) => a.ingredientId.compareTo(b.ingredientId));
+    return List.unmodifiable(prices);
+  }
+
+  @override
+  Future<void> savePrice(IngredientPrice price) async {
+    _prices[price.ingredientId] = price;
+  }
+
+  @override
+  Future<void> deletePrice(String ingredientId) async {
+    _prices.remove(ingredientId);
+  }
+
+  @override
+  Future<Decimal?> readBudgetMxn() async => _budgetMxn;
+
+  @override
+  Future<void> saveBudgetMxn(Decimal? budgetMxn) async {
+    if (budgetMxn != null && budgetMxn.isNegative) {
+      throw ArgumentError.value(
+        budgetMxn.toString(),
+        'budget_mxn',
+        'must be >= 0',
+      );
+    }
+    _budgetMxn = budgetMxn;
+  }
+}

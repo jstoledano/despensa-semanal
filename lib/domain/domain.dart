@@ -3,3 +3,4 @@ export 'decimal.dart';
 export 'ingredient.dart';
 export 'quantity.dart';
 export 'recipe.dart';
+export 'user_data.dart';

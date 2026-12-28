@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 final class LocalDatabase implements QueryExecutorUser {
   LocalDatabase(this._executor);
 
-  static const int currentSchemaVersion = 1;
+  static const int currentSchemaVersion = 2;
 
   final QueryExecutor _executor;
   Future<void>? _opening;
@@ -39,6 +39,8 @@ final class LocalDatabase implements QueryExecutorUser {
     switch (version) {
       case 1:
         await _createSchemaV1(executor);
+      case 2:
+        await _createSchemaV2(executor);
       default:
         throw StateError('Missing migration for schema version $version');
     }
@@ -104,6 +106,46 @@ final class LocalDatabase implements QueryExecutorUser {
         id INTEGER PRIMARY KEY CHECK (id = 1),
         schema_version INTEGER NOT NULL CHECK (schema_version > 0),
         catalog_version INTEGER NOT NULL CHECK (catalog_version > 0)
+      )
+    ''');
+  }
+
+  Future<void> _createSchemaV2(QueryExecutor executor) async {
+    await executor.runCustom('''
+      CREATE TABLE plan_items (
+        recipe_id TEXT PRIMARY KEY NOT NULL,
+        batches INTEGER NOT NULL CHECK (batches > 0),
+        position INTEGER NOT NULL CHECK (position >= 0)
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE inventory_movements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ingredient_id TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('entry', 'adjustment', 'waste')),
+        quantity TEXT NOT NULL
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE INDEX inventory_movements_ingredient_id_index
+      ON inventory_movements (ingredient_id)
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE prices (
+        ingredient_id TEXT PRIMARY KEY NOT NULL,
+        brand TEXT NOT NULL,
+        unit_price_mxn TEXT NOT NULL
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE shopping_marks (
+        ingredient_id TEXT PRIMARY KEY NOT NULL
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE preferences (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        budget_mxn TEXT
       )
     ''');
   }
