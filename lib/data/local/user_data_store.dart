@@ -19,6 +19,8 @@ abstract interface class UserDataStore {
   Future<void> savePurchasePresentation(PurchasePresentation presentation);
   Future<Decimal?> readBudgetMxn();
   Future<void> saveBudgetMxn(Decimal? budgetMxn);
+  Future<UserPreferences> readPreferences();
+  Future<void> savePreferences(UserPreferences preferences);
   Future<List<RecipeVariant>> readVariants();
   Future<void> saveVariant(RecipeVariant variant);
   Future<void> deleteVariant(String variantId);
@@ -32,6 +34,7 @@ final class InMemoryUserDataStore implements UserDataStore {
   final Map<String, PurchasePresentation> _presentations = {};
   final Map<String, RecipeVariant> _variants = {};
   Decimal? _budgetMxn;
+  UserPreferences _preferences = UserPreferences();
   int _nextMovementId = 1;
 
   @override
@@ -150,6 +153,14 @@ final class InMemoryUserDataStore implements UserDataStore {
       );
     }
     _budgetMxn = budgetMxn;
+  }
+
+  @override
+  Future<UserPreferences> readPreferences() async => _preferences;
+
+  @override
+  Future<void> savePreferences(UserPreferences preferences) async {
+    _preferences = preferences;
   }
 
   @override

@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:despensa_optimizer/despensa_optimizer.dart';
 import 'package:despensa_semanal/data/local/local_database.dart';
 import 'package:despensa_semanal/data/local/user_data_store.dart';
 import 'package:despensa_semanal/domain/domain.dart';
@@ -230,10 +233,71 @@ final class UserDataRepository implements UserDataStore {
         'must be >= 0',
       );
     }
-    await _database.execute(
-      'INSERT OR REPLACE INTO preferences (id, budget_mxn) VALUES (1, ?)',
-      [budgetMxn?.toJson()],
+    await _database.transaction((executor) async {
+      await executor.runCustom('INSERT OR IGNORE INTO preferences (id) VALUES (1)');
+      await executor.runCustom(
+        'UPDATE preferences SET budget_mxn = ? WHERE id = 1',
+        [budgetMxn?.toJson()],
+      );
+    });
+  }
+
+  @override
+  Future<UserPreferences> readPreferences() async {
+    final rows = await _database.select(
+      'SELECT priorities_json, preferred_ingredients_json, '
+      'vetoed_ingredients_json, default_diners FROM preferences WHERE id = 1',
     );
+    if (rows.isEmpty) {
+      return UserPreferences();
+    }
+    final row = rows.single;
+    try {
+      final priorityCodes = _readJsonStringList(
+        row['priorities_json'],
+        'preferences.priorities_json',
+      );
+      final dinersValue = row['default_diners'];
+      return UserPreferences(
+        priorityOrder: [
+          for (final code in priorityCodes)
+            OptimizationPriority.fromCode(code),
+        ],
+        preferredIngredientIds: _readJsonStringList(
+          row['preferred_ingredients_json'],
+          'preferences.preferred_ingredients_json',
+        ),
+        vetoedIngredientIds: _readJsonStringList(
+          row['vetoed_ingredients_json'],
+          'preferences.vetoed_ingredients_json',
+        ),
+        defaultDiners: dinersValue == null
+            ? null
+            : _readInt(dinersValue, 'preferences.default_diners'),
+      );
+    } on FormatException catch (error) {
+      throw FormatException('Invalid stored preferences: ${error.message}');
+    } on ArgumentError catch (error) {
+      throw FormatException('Invalid stored preferences: ${error.message}');
+    }
+  }
+
+  @override
+  Future<void> savePreferences(UserPreferences preferences) async {
+    await _database.transaction((executor) async {
+      await executor.runCustom('INSERT OR IGNORE INTO preferences (id) VALUES (1)');
+      await executor.runCustom(
+        'UPDATE preferences SET priorities_json = ?, '
+        'preferred_ingredients_json = ?, vetoed_ingredients_json = ?, '
+        'default_diners = ? WHERE id = 1',
+        [
+          jsonEncode([for (final p in preferences.priorityOrder) p.code]),
+          jsonEncode(preferences.preferredIngredientIds.toList()..sort()),
+          jsonEncode(preferences.vetoedIngredientIds.toList()..sort()),
+          preferences.defaultDiners,
+        ],
+      );
+    });
   }
 
   @override
@@ -490,4 +554,28 @@ Decimal _parseDecimal(Object? value, String field) {
   } on FormatException catch (error) {
     throw FormatException('Stored field "$field" is invalid: $error');
   }
+}
+
+List<String> _readJsonStringList(Object? value, String field) {
+  if (value is! String) {
+    throw FormatException('Stored field "$field" must be JSON text');
+  }
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(value);
+  } on FormatException catch (error) {
+    throw FormatException('Stored field "$field" is invalid JSON: $error');
+  }
+  if (decoded is! List) {
+    throw FormatException('Stored field "$field" must be a JSON list');
+  }
+  return [
+    for (final item in decoded)
+      if (item is String)
+        item
+      else
+        throw FormatException(
+          'Stored field "$field" must contain only strings',
+        ),
+  ];
 }

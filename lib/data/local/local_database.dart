@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 final class LocalDatabase implements QueryExecutorUser {
   LocalDatabase(this._executor);
 
-  static const int currentSchemaVersion = 5;
+  static const int currentSchemaVersion = 6;
 
   final QueryExecutor _executor;
   Future<void>? _opening;
@@ -47,6 +47,8 @@ final class LocalDatabase implements QueryExecutorUser {
         await _createSchemaV4(executor);
       case 5:
         await _createSchemaV5(executor);
+      case 6:
+        await _createSchemaV6(executor);
       default:
         throw StateError('Missing migration for schema version $version');
     }
@@ -286,6 +288,51 @@ final class LocalDatabase implements QueryExecutorUser {
         )
       )
     ''');
+  }
+
+  Future<void> _createSchemaV6(QueryExecutor executor) async {
+    await _addColumnIfMissing(
+      executor,
+      table: 'preferences',
+      column: 'priorities_json',
+      definition: "TEXT NOT NULL DEFAULT '[]'",
+    );
+    await _addColumnIfMissing(
+      executor,
+      table: 'preferences',
+      column: 'preferred_ingredients_json',
+      definition: "TEXT NOT NULL DEFAULT '[]'",
+    );
+    await _addColumnIfMissing(
+      executor,
+      table: 'preferences',
+      column: 'vetoed_ingredients_json',
+      definition: "TEXT NOT NULL DEFAULT '[]'",
+    );
+    await _addColumnIfMissing(
+      executor,
+      table: 'preferences',
+      column: 'default_diners',
+      definition: 'INTEGER',
+    );
+  }
+
+  Future<void> _addColumnIfMissing(
+    QueryExecutor executor, {
+    required String table,
+    required String column,
+    required String definition,
+  }) async {
+    final columns = await executor.runSelect(
+      'PRAGMA table_info($table)',
+      const [],
+    );
+    if (columns.any((row) => row['name'] == column)) {
+      return;
+    }
+    await executor.runCustom(
+      'ALTER TABLE $table ADD COLUMN $column $definition',
+    );
   }
 
   Future<List<Map<String, Object?>>> select(

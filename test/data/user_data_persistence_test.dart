@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:despensa_optimizer/despensa_optimizer.dart';
 import 'package:despensa_semanal/data/local/local_database.dart';
 import 'package:despensa_semanal/data/local/user_data_repository.dart';
 import 'package:despensa_semanal/domain/domain.dart';
@@ -143,6 +144,47 @@ void main() {
       inventoryBalanceFor('egg', await repository.readMovements()),
       Decimal.fromInt(2),
     );
+  });
+
+  test('persiste preferencias de optimización sin borrar el presupuesto', () async {
+    final directory = Directory.systemTemp.createTempSync(
+      'despensa_semanal_preferences_',
+    );
+    try {
+      final file = File('${directory.path}/despensa_semanal.sqlite');
+      final database = LocalDatabase(NativeDatabase(file));
+      final repository = UserDataRepository(database);
+
+      await repository.saveBudgetMxn(Decimal.parse('250.75'));
+      final preferences = UserPreferences(
+        priorityOrder: const [
+          OptimizationPriority.inventoryUse,
+          OptimizationPriority.cost,
+        ],
+        preferredIngredientIds: const ['egg'],
+        vetoedIngredientIds: const ['tuna'],
+        defaultDiners: 3,
+      );
+      await repository.savePreferences(preferences);
+      await repository.saveBudgetMxn(Decimal.parse('300'));
+      await database.close();
+
+      final reopened = LocalDatabase(NativeDatabase(file));
+      addTearDown(reopened.close);
+      final restored = UserDataRepository(reopened);
+
+      expect(await restored.readBudgetMxn(), Decimal.fromInt(300));
+      expect(await restored.readPreferences(), preferences);
+      expect(
+        (await restored.readPreferences()).priorityOrder.take(2),
+        [
+          OptimizationPriority.inventoryUse,
+          OptimizationPriority.cost,
+        ],
+      );
+    } finally {
+      directory.deleteSync(recursive: true);
+    }
   });
 
   test('soporta migración incremental de esquema v1 a v2', () async {

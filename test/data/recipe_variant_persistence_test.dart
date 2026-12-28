@@ -267,7 +267,7 @@ void main() {
         final userData = UserDataRepository(upgraded);
         final preparation = PreparationRepository(upgraded);
         try {
-          expect(LocalDatabase.currentSchemaVersion, 5);
+          expect(LocalDatabase.currentSchemaVersion, 6);
           expect(await userData.readPlan(), [
             RecipePlanItem(recipeId: 'mexican_eggs', batches: 2),
           ]);

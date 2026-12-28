@@ -186,7 +186,7 @@ void main() {
         final upgraded = LocalDatabase(NativeDatabase(file));
         final repository = UserDataRepository(upgraded);
         try {
-          expect(LocalDatabase.currentSchemaVersion, 5);
+          expect(LocalDatabase.currentSchemaVersion, 6);
           expect(await repository.readPlan(), [
             RecipePlanItem(recipeId: 'chicken_with_purslane', batches: 6),
           ]);
