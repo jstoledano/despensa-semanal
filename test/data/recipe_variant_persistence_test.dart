@@ -224,7 +224,7 @@ void main() {
   );
 
   test(
-    'migra datos v3 a v4 conservando datos existentes y variantes',
+    'migra datos v3 a v7 conservando datos existentes y variantes',
     () async {
       final directory = Directory.systemTemp.createTempSync(
         'despensa_semanal_variant_migration_',
@@ -267,7 +267,7 @@ void main() {
         final userData = UserDataRepository(upgraded);
         final preparation = PreparationRepository(upgraded);
         try {
-          expect(LocalDatabase.currentSchemaVersion, 6);
+          expect(LocalDatabase.currentSchemaVersion, 7);
           expect(await userData.readPlan(), [
             RecipePlanItem(recipeId: 'mexican_eggs', batches: 2),
           ]);

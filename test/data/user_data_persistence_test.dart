@@ -188,7 +188,7 @@ void main() {
   );
 
   test(
-    'migra v5 a v6 conservando presupuesto y preferencias por defecto',
+    'migra v5 a v7 conservando presupuesto y preferencias por defecto',
     () async {
       final directory = Directory.systemTemp.createTempSync(
         'despensa_semanal_migration_v6_',
@@ -216,7 +216,7 @@ void main() {
         final upgraded = LocalDatabase(NativeDatabase(file));
         final repository = UserDataRepository(upgraded);
         try {
-          expect(LocalDatabase.currentSchemaVersion, 6);
+          expect(LocalDatabase.currentSchemaVersion, 7);
           expect(await repository.readBudgetMxn(), Decimal.parse('250.75'));
           expect(await repository.readPreferences(), UserPreferences());
           expect(

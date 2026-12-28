@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 final class LocalDatabase implements QueryExecutorUser {
   LocalDatabase(this._executor);
 
-  static const int currentSchemaVersion = 6;
+  static const int currentSchemaVersion = 7;
 
   final QueryExecutor _executor;
   Future<void>? _opening;
@@ -49,6 +49,8 @@ final class LocalDatabase implements QueryExecutorUser {
         await _createSchemaV5(executor);
       case 6:
         await _createSchemaV6(executor);
+      case 7:
+        await _createSchemaV7(executor);
       default:
         throw StateError('Missing migration for schema version $version');
     }
@@ -315,6 +317,187 @@ final class LocalDatabase implements QueryExecutorUser {
       column: 'default_diners',
       definition: 'INTEGER',
     );
+  }
+
+  Future<void> _createSchemaV7(QueryExecutor executor) async {
+    await executor.runCustom('''
+      CREATE TABLE IF NOT EXISTS documentary_metadata (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        schema_version INTEGER NOT NULL CHECK (schema_version > 0),
+        catalog_version INTEGER NOT NULL CHECK (catalog_version > 0),
+        entity_count INTEGER NOT NULL CHECK (entity_count > 0),
+        source_inventory_schema TEXT NOT NULL,
+        source_id TEXT NOT NULL
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE IF NOT EXISTS documentary_entities (
+        entity_id TEXT PRIMARY KEY NOT NULL,
+        kind TEXT NOT NULL
+          CHECK (kind IN ('dish', 'ingredient', 'preparation', 'beverage')),
+        name TEXT NOT NULL,
+        app_kind TEXT
+          CHECK (app_kind IS NULL OR app_kind IN ('ingredient', 'recipe')),
+        review_status TEXT NOT NULL
+          CHECK (
+            review_status IN ('approved', 'pending_review', 'documentary_only')
+          ),
+        search_text TEXT NOT NULL,
+        app_ids_json TEXT NOT NULL,
+        source_labels_json TEXT NOT NULL,
+        aliases_json TEXT NOT NULL,
+        source_variants_json TEXT NOT NULL,
+        pages_physical_json TEXT NOT NULL,
+        pages_printed_json TEXT NOT NULL,
+        pending_json TEXT NOT NULL,
+        ambiguity_ids_json TEXT NOT NULL,
+        occurrence_refs_json TEXT NOT NULL,
+        component_occurrence_refs_json TEXT NOT NULL,
+        position INTEGER NOT NULL CHECK (position >= 0),
+        CHECK ((app_kind IS NULL) = (app_ids_json = '[]'))
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE INDEX IF NOT EXISTS documentary_entities_kind_index
+      ON documentary_entities (kind, review_status)
+    ''');
+    await executor.runCustom('''
+      CREATE INDEX IF NOT EXISTS documentary_entities_app_kind_index
+      ON documentary_entities (app_kind)
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE IF NOT EXISTS documentary_entity_pages (
+        entity_id TEXT NOT NULL
+          REFERENCES documentary_entities(entity_id) ON DELETE CASCADE,
+        page_physical INTEGER NOT NULL CHECK (page_physical > 0),
+        page_printed INTEGER NOT NULL CHECK (page_printed > 0),
+        position INTEGER NOT NULL CHECK (position >= 0),
+        PRIMARY KEY (entity_id, position)
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE INDEX IF NOT EXISTS documentary_entity_pages_page_index
+      ON documentary_entity_pages (page_physical)
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE IF NOT EXISTS documentary_quantities (
+        entity_id TEXT NOT NULL
+          REFERENCES documentary_entities(entity_id) ON DELETE CASCADE,
+        position INTEGER NOT NULL CHECK (position >= 0),
+        kind TEXT NOT NULL CHECK (kind IN ('exact', 'to_taste', 'missing')),
+        raw TEXT,
+        amount_fraction TEXT,
+        unit TEXT,
+        shared_component INTEGER NOT NULL DEFAULT 0
+          CHECK (shared_component IN (0, 1)),
+        pages_physical_json TEXT NOT NULL,
+        PRIMARY KEY (entity_id, position)
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE IF NOT EXISTS documentary_recipe_variants (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        entity_id TEXT NOT NULL
+          REFERENCES documentary_entities(entity_id) ON DELETE CASCADE,
+        position INTEGER NOT NULL CHECK (position >= 0),
+        title TEXT NOT NULL,
+        source_title TEXT NOT NULL,
+        app_recipe_id TEXT,
+        status TEXT NOT NULL
+          CHECK (status IN ('approved', 'operational', 'pending')),
+        example_json TEXT,
+        pending_json TEXT NOT NULL,
+        UNIQUE (entity_id, position)
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE INDEX IF NOT EXISTS documentary_recipe_variants_app_recipe_index
+      ON documentary_recipe_variants (app_recipe_id)
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE IF NOT EXISTS documentary_variant_blocks (
+        variant_id INTEGER NOT NULL
+          REFERENCES documentary_recipe_variants(id) ON DELETE CASCADE,
+        position INTEGER NOT NULL CHECK (position >= 0),
+        menu_number INTEGER,
+        meal_slot TEXT,
+        page_physical INTEGER NOT NULL CHECK (page_physical > 0),
+        page_printed INTEGER NOT NULL CHECK (page_printed > 0),
+        title_occurrence_id TEXT NOT NULL,
+        occurrence_ids_json TEXT NOT NULL,
+        PRIMARY KEY (variant_id, position)
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE IF NOT EXISTS documentary_variant_items (
+        variant_id INTEGER NOT NULL
+          REFERENCES documentary_recipe_variants(id) ON DELETE CASCADE,
+        position INTEGER NOT NULL CHECK (position >= 0),
+        entity_id TEXT NOT NULL,
+        label TEXT NOT NULL,
+        app_ingredient_id TEXT,
+        kind TEXT NOT NULL CHECK (kind IN ('exact', 'to_taste', 'missing')),
+        raw TEXT,
+        amount_fraction TEXT,
+        unit TEXT,
+        page_physical INTEGER NOT NULL CHECK (page_physical > 0),
+        occurrence_id TEXT NOT NULL,
+        PRIMARY KEY (variant_id, position)
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE INDEX IF NOT EXISTS documentary_variant_items_ingredient_index
+      ON documentary_variant_items (app_ingredient_id)
+    ''');
+    await executor.runCustom('''
+      CREATE INDEX IF NOT EXISTS documentary_variant_items_entity_index
+      ON documentary_variant_items (entity_id)
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE IF NOT EXISTS documentary_examples (
+        example_id TEXT PRIMARY KEY NOT NULL,
+        page_physical INTEGER NOT NULL CHECK (page_physical > 0),
+        page_printed INTEGER NOT NULL CHECK (page_printed > 0),
+        meal_slot TEXT,
+        kind TEXT,
+        dish_entity_id TEXT,
+        dish_occurrence_id TEXT,
+        app_recipe_id TEXT,
+        position INTEGER NOT NULL CHECK (position >= 0)
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE IF NOT EXISTS documentary_example_items (
+        example_id TEXT NOT NULL
+          REFERENCES documentary_examples(example_id) ON DELETE CASCADE,
+        position INTEGER NOT NULL CHECK (position >= 0),
+        entity_id TEXT NOT NULL,
+        label TEXT NOT NULL,
+        app_ingredient_id TEXT,
+        kind TEXT NOT NULL CHECK (kind IN ('exact', 'to_taste', 'missing')),
+        raw TEXT,
+        amount_fraction TEXT,
+        unit TEXT,
+        page_physical INTEGER NOT NULL CHECK (page_physical > 0),
+        occurrence_id TEXT NOT NULL,
+        PRIMARY KEY (example_id, position)
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE INDEX IF NOT EXISTS documentary_example_items_ingredient_index
+      ON documentary_example_items (app_ingredient_id)
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE IF NOT EXISTS documentary_ambiguities (
+        ambiguity_id TEXT PRIMARY KEY NOT NULL,
+        topic TEXT NOT NULL,
+        description TEXT NOT NULL,
+        pages_physical_json TEXT NOT NULL,
+        pages_printed_json TEXT NOT NULL,
+        occurrence_refs_json TEXT NOT NULL,
+        position INTEGER NOT NULL CHECK (position >= 0)
+      )
+    ''');
   }
 
   Future<void> _addColumnIfMissing(

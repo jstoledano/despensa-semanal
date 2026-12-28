@@ -7,7 +7,10 @@ import 'package:drift_flutter/drift_flutter.dart';
 Future<SeedCatalog> loadOfflineCatalog() async {
   final database = LocalDatabase(driftDatabase(name: 'despensa_semanal'));
   try {
-    return await CatalogRepository(database).loadOrSeedCatalog(loadCatalog);
+    return await CatalogRepository(database).loadOrSeedBundledCatalog(
+      loadBundledCatalog,
+      bundledCatalogVersion: bundledCatalogVersion,
+    );
   } finally {
     await database.close();
   }

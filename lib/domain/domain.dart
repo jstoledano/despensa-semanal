@@ -1,5 +1,6 @@
 export 'canonical_unit.dart';
 export 'decimal.dart';
+export 'documentary.dart';
 export 'ingredient.dart';
 export 'plan_optimization.dart';
 export 'preparation.dart';

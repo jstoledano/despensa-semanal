@@ -161,7 +161,7 @@ void main() {
   });
 
   test(
-    'migra v4 a v5 conservando datos previos y agrega presentaciones',
+    'migra v4 a v7 conservando datos previos y agrega presentaciones',
     () async {
       final directory = Directory.systemTemp.createTempSync(
         'despensa_semanal_presentation_migration_',
@@ -186,7 +186,7 @@ void main() {
         final upgraded = LocalDatabase(NativeDatabase(file));
         final repository = UserDataRepository(upgraded);
         try {
-          expect(LocalDatabase.currentSchemaVersion, 6);
+          expect(LocalDatabase.currentSchemaVersion, 7);
           expect(await repository.readPlan(), [
             RecipePlanItem(recipeId: 'chicken_with_purslane', batches: 6),
           ]);

@@ -11,7 +11,10 @@ void main() {
   final database = LocalDatabase(driftDatabase(name: 'despensa_semanal'));
   runApp(
     DespensaSemanalApp(
-      loader: () => CatalogRepository(database).loadOrSeedCatalog(loadCatalog),
+      loader: () => CatalogRepository(database).loadOrSeedBundledCatalog(
+        loadBundledCatalog,
+        bundledCatalogVersion: bundledCatalogVersion,
+      ),
       store: UserDataRepository(database),
       preparationStore: PreparationRepository(database),
     ),
