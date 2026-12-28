@@ -158,6 +158,9 @@ void main() {
       await legacy.execute('DROP TABLE prices');
       await legacy.execute('DROP TABLE shopping_marks');
       await legacy.execute('DROP TABLE preferences');
+      await legacy.execute('DROP TABLE prepared_batches');
+      await legacy.execute('DROP TABLE batch_movements');
+      await legacy.execute('DROP TABLE meal_assignments');
       await legacy.execute('PRAGMA user_version = 1');
       await legacy.close();
 

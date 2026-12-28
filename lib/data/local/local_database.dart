@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 final class LocalDatabase implements QueryExecutorUser {
   LocalDatabase(this._executor);
 
-  static const int currentSchemaVersion = 2;
+  static const int currentSchemaVersion = 3;
 
   final QueryExecutor _executor;
   Future<void>? _opening;
@@ -41,6 +41,8 @@ final class LocalDatabase implements QueryExecutorUser {
         await _createSchemaV1(executor);
       case 2:
         await _createSchemaV2(executor);
+      case 3:
+        await _createSchemaV3(executor);
       default:
         throw StateError('Missing migration for schema version $version');
     }
@@ -147,6 +149,94 @@ final class LocalDatabase implements QueryExecutorUser {
         id INTEGER PRIMARY KEY CHECK (id = 1),
         budget_mxn TEXT
       )
+    ''');
+  }
+
+  Future<void> _createSchemaV3(QueryExecutor executor) async {
+    await executor.runCustom('''
+      CREATE TABLE inventory_movements_v3 (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ingredient_id TEXT NOT NULL,
+        kind TEXT NOT NULL
+          CHECK (kind IN ('entry', 'adjustment', 'consumption', 'waste')),
+        quantity TEXT NOT NULL
+      )
+    ''');
+    await executor.runCustom('''
+      INSERT INTO inventory_movements_v3 (id, ingredient_id, kind, quantity)
+      SELECT id, ingredient_id, kind, quantity FROM inventory_movements
+    ''');
+    await executor.runCustom('DROP TABLE inventory_movements');
+    await executor.runCustom(
+      'ALTER TABLE inventory_movements_v3 RENAME TO inventory_movements',
+    );
+    await executor.runCustom('''
+      CREATE INDEX inventory_movements_ingredient_id_index
+      ON inventory_movements (ingredient_id)
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE prepared_batches (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        recipe_id TEXT NOT NULL,
+        cooked_at TEXT NOT NULL,
+        initial_portions TEXT NOT NULL,
+        location TEXT NOT NULL
+          CHECK (location IN ('fridge', 'freezer', 'other')),
+        source_batch_id INTEGER REFERENCES prepared_batches(id),
+        source_portions TEXT,
+        CHECK (
+          (source_batch_id IS NULL) = (source_portions IS NULL)
+        )
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE INDEX prepared_batches_recipe_id_index
+      ON prepared_batches (recipe_id)
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE batch_movements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        batch_id INTEGER NOT NULL REFERENCES prepared_batches(id),
+        kind TEXT NOT NULL CHECK (
+          kind IN (
+            'production', 'adjustment', 'consume', 'waste', 'reuse',
+            'transfer'
+          )
+        ),
+        quantity TEXT NOT NULL,
+        date TEXT NOT NULL,
+        from_location TEXT
+          CHECK (from_location IS NULL OR
+            from_location IN ('fridge', 'freezer', 'other')),
+        to_location TEXT
+          CHECK (to_location IS NULL OR
+            to_location IN ('fridge', 'freezer', 'other')),
+        CHECK (
+          (kind = 'transfer') = (
+            from_location IS NOT NULL AND to_location IS NOT NULL
+          )
+        )
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE INDEX batch_movements_batch_id_index
+      ON batch_movements (batch_id)
+    ''');
+    await executor.runCustom('''
+      CREATE TABLE meal_assignments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        batch_id INTEGER NOT NULL REFERENCES prepared_batches(id),
+        date TEXT NOT NULL,
+        meal_label TEXT,
+        portions TEXT NOT NULL,
+        diners INTEGER CHECK (diners IS NULL OR diners > 0),
+        status TEXT NOT NULL
+          CHECK (status IN ('active', 'consumed', 'cancelled'))
+      )
+    ''');
+    await executor.runCustom('''
+      CREATE INDEX meal_assignments_batch_id_index
+      ON meal_assignments (batch_id)
     ''');
   }
 

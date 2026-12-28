@@ -229,6 +229,7 @@ InventoryMovement _movementFromRow(Map<String, Object?> row) {
     final kind = InventoryMovementKind.fromCode(kindText);
     final quantity = switch (kind) {
       InventoryMovementKind.entry => delta,
+      InventoryMovementKind.consumption => -delta,
       InventoryMovementKind.waste => -delta,
       InventoryMovementKind.adjustment => delta,
     };
