@@ -10,6 +10,8 @@ environment:
   sdk: ^3.14.4
 
 dependencies:
+  despensa_optimizer:
+    path: packages/optimizer
   drift: ^2.36.0
   drift_flutter: ^0.3.1
   flutter:
