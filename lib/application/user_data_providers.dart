@@ -9,8 +9,22 @@ final catalogLoaderProvider = Provider<Future<SeedCatalog> Function()>(
   (ref) => loadCatalog,
 );
 
+final documentaryLoaderProvider =
+    Provider<Future<DocumentaryCatalog> Function()?>((ref) => null);
+
 final catalogProvider = FutureProvider<SeedCatalog>((ref) async {
   final loader = ref.watch(catalogLoaderProvider);
+  return loader();
+});
+
+final documentaryCatalogProvider = FutureProvider<DocumentaryCatalog>((
+  ref,
+) async {
+  final loader = ref.watch(documentaryLoaderProvider);
+  if (loader == null) {
+    throw StateError('Cartera no disponible.');
+  }
+  await ref.watch(catalogProvider.future);
   return loader();
 });
 

@@ -9,12 +9,14 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   final database = LocalDatabase(driftDatabase(name: 'despensa_semanal'));
+  final repository = CatalogRepository(database);
   runApp(
     DespensaSemanalApp(
-      loader: () => CatalogRepository(database).loadOrSeedBundledCatalog(
+      loader: () => repository.loadOrSeedBundledCatalog(
         loadBundledCatalog,
         bundledCatalogVersion: bundledCatalogVersion,
       ),
+      documentaryLoader: () => repository.readStoredDocumentaryCatalog(),
       store: UserDataRepository(database),
       preparationStore: PreparationRepository(database),
     ),

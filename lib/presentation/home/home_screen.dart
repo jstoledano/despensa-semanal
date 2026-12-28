@@ -5,11 +5,13 @@ import 'package:despensa_semanal/data/local/preparation_store.dart';
 import 'package:despensa_semanal/data/local/user_data_store.dart';
 import 'package:despensa_semanal/domain/domain.dart';
 import 'package:despensa_semanal/domain/shopping.dart';
+import 'package:despensa_semanal/presentation/cartera/cartera_section.dart';
 import 'package:despensa_semanal/presentation/formatting.dart';
 import 'package:despensa_semanal/presentation/home/kitchen_section.dart';
 import 'package:despensa_semanal/presentation/home/settings_section.dart';
 import 'package:despensa_semanal/presentation/home/shopping_section.dart';
 import 'package:despensa_semanal/presentation/summary/summary_section.dart';
+import 'package:despensa_semanal/presentation/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,11 +23,13 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     this.loader = loadCatalog,
+    this.documentaryLoader,
     this.store,
     this.preparationStore,
   });
 
   final Future<SeedCatalog> Function() loader;
+  final Future<DocumentaryCatalog> Function()? documentaryLoader;
   final UserDataStore? store;
   final PreparationStore? preparationStore;
 
@@ -34,6 +38,8 @@ class HomeScreen extends StatelessWidget {
     return ProviderScope(
       overrides: [
         catalogLoaderProvider.overrideWithValue(loader),
+        if (documentaryLoader != null)
+          documentaryLoaderProvider.overrideWithValue(documentaryLoader),
         if (store != null) userDataStoreProvider.overrideWithValue(store!),
         if (preparationStore != null)
           preparationStoreProvider.overrideWithValue(preparationStore!),
@@ -53,6 +59,33 @@ class _HomeView extends ConsumerStatefulWidget {
 class _HomeViewState extends ConsumerState<_HomeView> {
   _HomePage page = _HomePage.recipes;
   String query = '';
+  bool _showCartera = false;
+
+  Future<void> _addRecipeToPlan(Recipe recipe) async {
+    final current = ref.read(userDataProvider).value;
+    final batches = current?.planBatches[recipe.id] ?? 0;
+    if (batches > 0) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${recipe.name} ya está en tu plan.')),
+      );
+      return;
+    }
+    try {
+      await ref.read(userDataProvider.notifier).setPlanBatches(recipe.id, 1);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Añadido al plan: ${recipe.name}')),
+      );
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('No se pudo añadir al plan: ${_uiError(error)}'),
+        ),
+      );
+    }
+  }
 
   void showMeasures(BuildContext context) {
     showDialog<void>(
@@ -219,6 +252,27 @@ class _HomeViewState extends ConsumerState<_HomeView> {
         ...baseRecipesById,
         for (final entry in effectiveVariants) entry.recipe.id: entry.recipe,
       };
+      if (_showCartera) {
+        return Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              key: const ValueKey('cartera_back'),
+              tooltip: 'Volver a Recetas',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => setState(() => _showCartera = false),
+            ),
+            title: const Text('Cartera'),
+          ),
+          body: SafeArea(
+            child: CarteraSection(
+              ingredients: ingredients,
+              recipes: recipesById,
+              planBatches: data.planBatches,
+              onAddToPlan: _addRecipeToPlan,
+            ),
+          ),
+        );
+      }
       final planByRecipe = <Recipe, int>{};
       for (final entry in data.planBatches.entries) {
         final recipe = recipesById[entry.key];
@@ -244,13 +298,26 @@ class _HomeViewState extends ConsumerState<_HomeView> {
       if (page == _HomePage.shopping) {
         shoppingProgress = '$markedCount de ${lines.length}';
       }
-      bool matchesQuery(Recipe recipe) =>
-          recipe.name.toLowerCase().contains(query) ||
-          recipe.ingredients.any(
-            (item) => ingredients[item.ingredientId]!.name
-                .toLowerCase()
-                .contains(query),
-          );
+      final queryTerms = foldDocumentarySearchText(query)
+          .split(RegExp(r'\s+'))
+          .where((term) => term.isNotEmpty)
+          .toList();
+      bool matchesQuery(Recipe recipe) {
+        if (queryTerms.isEmpty) {
+          return true;
+        }
+        final searchText = foldDocumentarySearchText(
+          [
+            recipe.name,
+            for (final item in recipe.ingredients) ...[
+              ingredients[item.ingredientId]?.name ?? '',
+              ...(ingredients[item.ingredientId]?.aliases ?? const <String>[]),
+            ],
+          ].join('\n'),
+        );
+        return queryTerms.every(searchText.contains);
+      }
+
       final recipeCards =
           <({Recipe recipe, RecipeVariant? variant, String? baseName})>[];
       for (final base in catalog.recipes) {
@@ -339,9 +406,9 @@ class _HomeViewState extends ConsumerState<_HomeView> {
           ),
           if (page == _HomePage.recipes) ...[
             TextFormField(
+              key: const ValueKey('recipes_search'),
               initialValue: query,
-              onChanged: (value) =>
-                  setState(() => query = value.trim().toLowerCase()),
+              onChanged: (value) => setState(() => query = value.trim()),
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 hintText: 'Buscar receta o ingrediente',
@@ -349,6 +416,12 @@ class _HomeViewState extends ConsumerState<_HomeView> {
               ),
             ),
             const SizedBox(height: 12),
+            _CarteraEntryCard(
+              onTap: () {
+                FocusScope.of(context).unfocus();
+                setState(() => _showCartera = true);
+              },
+            ),
             if (recipeCards.isEmpty) const Text('No hay coincidencias.'),
             for (final card in recipeCards)
               _RecipeCard(
@@ -447,6 +520,88 @@ class _HomeViewState extends ConsumerState<_HomeView> {
         ],
       ),
       body: SafeArea(child: content),
+    );
+  }
+}
+
+final class _CarteraEntryCard extends StatelessWidget {
+  const _CarteraEntryCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      key: const ValueKey('open_cartera'),
+      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
+      elevation: 0,
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [AppColors.deepGreen, AppColors.green],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.creamSurface.withValues(alpha: 0.16),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.auto_stories_outlined,
+                    color: AppColors.creamSurface,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Cartera',
+                        style: TextStyle(
+                          color: AppColors.creamSurface,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 17,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        'Todas las fichas de la guía',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColors.creamSurface.withValues(alpha: 0.88),
+                          fontSize: 12,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: AppColors.creamSurface,
+                  size: 20,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
