@@ -3,6 +3,29 @@
 Todos los cambios relevantes de Despensa Semanal se documentan aquí.
 El formato se basa en Keep a Changelog y las versiones usan `versión+compilación`.
 
+## [Unreleased]
+
+### Añadido
+
+- Presentaciones comerciales offline definidas por el usuario por ingrediente:
+  venta exacta por unidad canónica o paquete cerrado con cantidad canónica y
+  precio MXN por paquete; no se inventan formatos ni precios.
+- Persistencia en drift con esquema v5 (`purchase_presentations`) que conserva
+  planes, inventario, precios y presentaciones previos tras migrar desde v4.
+- Lista de compras con cantidad neta exacta separada de paquetes enteros por
+  redondeo hacia arriba, excedente, costo real y total parcial si falta precio.
+- Registro de compras que incorpora al inventario el excedente comprado en
+  paquetes cerrados.
+- Resumen gráfico coherente con el costo real de paquetes, excedente y precios
+  faltantes; Ajustes permite editar la presentación por ingrediente.
+- Pruebas de dominio con límites de redondeo, persistencia SQLite y migración
+  v4→v5, y flujos de interfaz de compras, resumen y ajustes.
+
+### Verificación
+
+- `flutter analyze` sin incidencias y `flutter test` con 106 pruebas aprobadas.
+- Sin compilación de APK en este cambio.
+
 ## [0.2.0+2] - 2026-12-28
 
 Primera versión del MVP personal offline para Android.
