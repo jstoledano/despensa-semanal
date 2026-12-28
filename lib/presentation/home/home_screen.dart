@@ -1,6 +1,7 @@
 import 'package:despensa_semanal/application/user_data_providers.dart';
 import 'package:despensa_semanal/data/catalog/bundled_catalog.dart';
 import 'package:despensa_semanal/data/catalog/seed_catalog.dart';
+import 'package:despensa_semanal/data/local/preparation_store.dart';
 import 'package:despensa_semanal/data/local/user_data_store.dart';
 import 'package:despensa_semanal/domain/domain.dart';
 import 'package:despensa_semanal/domain/shopping.dart';
@@ -14,10 +15,16 @@ import 'package:material_ui/material_ui.dart';
 export '../../data/catalog/bundled_catalog.dart' show loadCatalog;
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, this.loader = loadCatalog, this.store});
+  const HomeScreen({
+    super.key,
+    this.loader = loadCatalog,
+    this.store,
+    this.preparationStore,
+  });
 
   final Future<SeedCatalog> Function() loader;
   final UserDataStore? store;
+  final PreparationStore? preparationStore;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +32,8 @@ class HomeScreen extends StatelessWidget {
       overrides: [
         catalogLoaderProvider.overrideWithValue(loader),
         if (store != null) userDataStoreProvider.overrideWithValue(store!),
+        if (preparationStore != null)
+          preparationStoreProvider.overrideWithValue(preparationStore!),
       ],
       child: const _HomeView(),
     );
@@ -102,8 +111,7 @@ class _HomeViewState extends ConsumerState<_HomeView> {
       content = const Center(child: CircularProgressIndicator());
     } else {
       final ingredients = {
-        for (final ingredient in catalog.ingredients)
-          ingredient.id: ingredient,
+        for (final ingredient in catalog.ingredients) ingredient.id: ingredient,
       };
       final recipesById = {
         for (final recipe in catalog.recipes) recipe.id: recipe,
@@ -175,10 +183,7 @@ class _HomeViewState extends ConsumerState<_HomeView> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                headerSubtitle,
-                style: const TextStyle(color: Colors.white),
-              ),
+              Text(headerSubtitle, style: const TextStyle(color: Colors.white)),
               if (page == 1) ...[
                 const SizedBox(height: 4),
                 const Text(

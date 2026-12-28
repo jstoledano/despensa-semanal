@@ -1,5 +1,6 @@
 import 'package:despensa_semanal/data/catalog/bundled_catalog.dart';
 import 'package:despensa_semanal/data/catalog/seed_catalog.dart';
+import 'package:despensa_semanal/data/local/preparation_store.dart';
 import 'package:despensa_semanal/data/local/user_data_store.dart';
 import 'package:despensa_semanal/domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,8 +63,15 @@ final class UserDataSnapshot {
 
 final class UserDataNotifier extends AsyncNotifier<UserDataSnapshot> {
   @override
-  Future<UserDataSnapshot> build() async {
-    final store = ref.watch(userDataStoreProvider);
+  Future<UserDataSnapshot> build() {
+    return _load(ref.watch(userDataStoreProvider));
+  }
+
+  Future<void> reload() async {
+    state = AsyncData(await _load(ref.read(userDataStoreProvider)));
+  }
+
+  Future<UserDataSnapshot> _load(UserDataStore store) async {
     final plan = await store.readPlan();
     final movements = await store.readMovements();
     final prices = await store.readPrices();
@@ -167,5 +175,162 @@ final class UserDataNotifier extends AsyncNotifier<UserDataSnapshot> {
     state = AsyncData(
       current.copyWith(budgetMxn: budgetMxn, clearBudget: budgetMxn == null),
     );
+  }
+}
+
+final preparationStoreProvider = Provider<PreparationStore>((ref) {
+  return InMemoryPreparationStore(ref.watch(userDataStoreProvider));
+});
+
+final preparationProvider =
+    AsyncNotifierProvider<PreparationNotifier, PreparationSnapshot>(
+      PreparationNotifier.new,
+    );
+
+final class PreparationNotifier extends AsyncNotifier<PreparationSnapshot> {
+  @override
+  Future<PreparationSnapshot> build() {
+    return _load(ref.watch(preparationStoreProvider));
+  }
+
+  Future<void> reload() async {
+    state = AsyncData(await _load(ref.read(preparationStoreProvider)));
+  }
+
+  Future<PreparationSnapshot> _load(PreparationStore store) {
+    return store.readPreparation();
+  }
+
+  Future<PreparedBatch> cookFromPlan({
+    required Recipe recipe,
+    required int batches,
+    required DateTime cookedAt,
+    required BatchLocation location,
+  }) async {
+    final batch = await ref
+        .read(preparationStoreProvider)
+        .cookFromPlan(
+          recipe: recipe,
+          batches: batches,
+          cookedAt: cookedAt,
+          location: location,
+        );
+    await reload();
+    await ref.read(userDataProvider.notifier).reload();
+    return batch;
+  }
+
+  Future<PreparedBatch> reuseIntoNewBatch({
+    required Recipe recipe,
+    required int batches,
+    required DateTime cookedAt,
+    required BatchLocation location,
+    required int sourceBatchId,
+    required Decimal sourcePortions,
+  }) async {
+    final batch = await ref
+        .read(preparationStoreProvider)
+        .reuseIntoNewBatch(
+          recipe: recipe,
+          batches: batches,
+          cookedAt: cookedAt,
+          location: location,
+          sourceBatchId: sourceBatchId,
+          sourcePortions: sourcePortions,
+        );
+    await reload();
+    await ref.read(userDataProvider.notifier).reload();
+    return batch;
+  }
+
+  Future<MealAssignment> assignPortions({
+    required int batchId,
+    required DateTime date,
+    String? mealLabel,
+    required Decimal portions,
+    int? diners,
+  }) async {
+    final assignment = await ref
+        .read(preparationStoreProvider)
+        .assignPortions(
+          batchId: batchId,
+          date: date,
+          mealLabel: mealLabel,
+          portions: portions,
+          diners: diners,
+        );
+    await reload();
+    return assignment;
+  }
+
+  Future<MealAssignment> updateAssignment({
+    required int assignmentId,
+    required DateTime date,
+    String? mealLabel,
+  }) async {
+    final assignment = await ref
+        .read(preparationStoreProvider)
+        .updateAssignment(
+          assignmentId: assignmentId,
+          date: date,
+          mealLabel: mealLabel,
+        );
+    await reload();
+    return assignment;
+  }
+
+  Future<MealAssignment> consumeAssignment({
+    required int assignmentId,
+    required DateTime date,
+  }) async {
+    final assignment = await ref
+        .read(preparationStoreProvider)
+        .consumeAssignment(assignmentId: assignmentId, date: date);
+    await reload();
+    return assignment;
+  }
+
+  Future<MealAssignment> cancelAssignment(int assignmentId) async {
+    final assignment = await ref
+        .read(preparationStoreProvider)
+        .cancelAssignment(assignmentId);
+    await reload();
+    return assignment;
+  }
+
+  Future<BatchMovement> consumePortions({
+    required int batchId,
+    required Decimal portions,
+    required DateTime date,
+  }) async {
+    final movement = await ref
+        .read(preparationStoreProvider)
+        .consumePortions(batchId: batchId, portions: portions, date: date);
+    await reload();
+    return movement;
+  }
+
+  Future<BatchMovement> wastePortions({
+    required int batchId,
+    required Decimal portions,
+    required DateTime date,
+  }) async {
+    final movement = await ref
+        .read(preparationStoreProvider)
+        .wastePortions(batchId: batchId, portions: portions, date: date);
+    await reload();
+    return movement;
+  }
+
+  Future<BatchMovement> transferBatch({
+    required int batchId,
+    required BatchLocation toLocation,
+    required DateTime date,
+  }) async {
+    final movement = await ref
+        .read(preparationStoreProvider)
+        .transferBatch(batchId: batchId, toLocation: toLocation, date: date);
+    await reload();
+    return movement;
   }
 }
