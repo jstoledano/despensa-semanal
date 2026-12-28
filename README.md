@@ -108,11 +108,12 @@ Límites conocidos de esta versión:
   referencia ni equivalencias automáticas entre unidades.
 - No hay sincronización remota de catálogo: la aplicación usa únicamente los
   assets JSON locales empaquetados.
-- Ajustes solo gestiona presupuesto y precios personales; no incluye
-  ingredientes vetados o preferidos, comensales predeterminados, prioridades
-  configurables ni sincronización.
-- El optimizador (`packages/optimizer`) es un marcador sin lógica; las
-  sugerencias actuales son deterministas y básicas.
+- Ajustes gestiona presupuesto, precios, prioridades, ingredientes vetados o
+  preferidos y comensales predeterminados; no incluye sincronización remota.
+- El optimizador offline (`packages/optimizer`) es determinista y acotado:
+  compara alternativas locales según prioridades configurables y muestra
+  incertidumbre cuando faltan precios o tiempos. La búsqueda compleja y las
+  mediciones de rendimiento en dispositivo real quedan pendientes.
 - La conservación se muestra desde `storage_suggestion` cuando está
   documentada o como «Conservación sin verificar»; no hay alertas de caducidad.
 - No se verificó ejecución en dispositivo Android real; el APK release local

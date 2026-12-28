@@ -20,10 +20,24 @@ El formato se basa en Keep a Changelog y las versiones usan `versión+compilaci�
   faltantes; Ajustes permite editar la presentación por ingrediente.
 - Pruebas de dominio con límites de redondeo, persistencia SQLite y migración
   v4→v5, y flujos de interfaz de compras, resumen y ajustes.
+- Optimizador offline determinista en `packages/optimizer` (Dart puro) que
+  compara alternativas concretas del catálogo y variantes por costo MXN
+  parcial, inventario, faltantes, tiempo disponible y sobrantes, con
+  prioridades configurables, vetos y desempates estables; no inventa datos
+  ausentes.
+- Preferencias persistentes de optimización en Ajustes (orden de prioridades,
+  ingredientes vetados y preferidos, comensales predeterminados) con migración
+  drift v6 que preserva el presupuesto y los datos previos.
+- Propuestas explicables en Resumen con métricas antes/después, comparación
+  honesta ante precios o tiempos ausentes, aceptación confirmada o descarte
+  sin modificar el plan.
+- Pruebas de determinismo, precios ausentes, integración de dominio,
+  persistencia y flujos de interfaz del optimizador y preferencias.
 
 ### Verificación
 
-- `flutter analyze` sin incidencias y `flutter test` con 106 pruebas aprobadas.
+- `flutter analyze` sin incidencias y `flutter test` con 120 pruebas aprobadas.
+- `dart analyze packages/optimizer` sin incidencias.
 - Sin compilación de APK en este cambio.
 
 ## [0.2.0+2] - 2026-12-28
