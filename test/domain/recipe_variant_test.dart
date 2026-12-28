@@ -62,62 +62,65 @@ RecipeVariant _variant(Iterable<RecipeReplacement> replacements) =>
     );
 
 void main() {
-  test('aplica reemplazos explícitos con nombre propio y preserva original', () {
-    final base = _baseRecipe();
-    final catalog = _catalog();
-    final variant = _variant([
-      RecipeReplacement(
-        sourceIngredientId: 'chicken',
-        targetIngredientId: 'egg_whites',
-        quantity: Quantity(
-          amount: Decimal.fromInt(3),
-          unit: CanonicalUnit.piece,
+  test(
+    'aplica reemplazos explícitos con nombre propio y preserva original',
+    () {
+      final base = _baseRecipe();
+      final catalog = _catalog();
+      final variant = _variant([
+        RecipeReplacement(
+          sourceIngredientId: 'chicken',
+          targetIngredientId: 'egg_whites',
+          quantity: Quantity(
+            amount: Decimal.fromInt(3),
+            unit: CanonicalUnit.piece,
+          ),
         ),
-      ),
-      RecipeReplacement(
-        sourceIngredientId: 'egg',
-        targetIngredientId: 'chicken',
-        quantity: Quantity(
-          amount: Decimal.fromInt(50),
-          unit: CanonicalUnit.gram,
+        RecipeReplacement(
+          sourceIngredientId: 'egg',
+          targetIngredientId: 'chicken',
+          quantity: Quantity(
+            amount: Decimal.fromInt(50),
+            unit: CanonicalUnit.gram,
+          ),
         ),
-      ),
-    ]);
+      ]);
 
-    final effective = variant.applyTo(baseRecipe: base, ingredients: catalog);
+      final effective = variant.applyTo(baseRecipe: base, ingredients: catalog);
 
-    expect(effective.id, variant.id);
-    expect(effective.name, 'Receta base con claras');
-    expect(effective.baseServings, 2);
-    expect(effective.instructions, base.instructions);
-    expect(effective.activeMinutes, 5);
-    expect(effective.totalMinutes, 20);
-    expect(effective.techniques, ['fried']);
-    expect(effective.equipment, ['pan']);
-    expect(effective.tags, ['lunch']);
-    expect(effective.storageSuggestion, 'Refrigerar hasta 2 días.');
-    expect(effective.ingredients, [
-      RecipeIngredient(
-        ingredientId: 'egg_whites',
-        quantity: Quantity(
-          amount: Decimal.fromInt(3),
-          unit: CanonicalUnit.piece,
+      expect(effective.id, variant.id);
+      expect(effective.name, 'Receta base con claras');
+      expect(effective.baseServings, 2);
+      expect(effective.instructions, base.instructions);
+      expect(effective.activeMinutes, 5);
+      expect(effective.totalMinutes, 20);
+      expect(effective.techniques, ['fried']);
+      expect(effective.equipment, ['pan']);
+      expect(effective.tags, ['lunch']);
+      expect(effective.storageSuggestion, 'Refrigerar hasta 2 días.');
+      expect(effective.ingredients, [
+        RecipeIngredient(
+          ingredientId: 'egg_whites',
+          quantity: Quantity(
+            amount: Decimal.fromInt(3),
+            unit: CanonicalUnit.piece,
+          ),
         ),
-      ),
-      RecipeIngredient(
-        ingredientId: 'chicken',
-        quantity: Quantity(
-          amount: Decimal.fromInt(50),
-          unit: CanonicalUnit.gram,
+        RecipeIngredient(
+          ingredientId: 'chicken',
+          quantity: Quantity(
+            amount: Decimal.fromInt(50),
+            unit: CanonicalUnit.gram,
+          ),
         ),
-      ),
-    ]);
-    expect(base.ingredients.map((item) => item.ingredientId), [
-      'chicken',
-      'egg',
-    ]);
-    expect(base.ingredients.first.quantity.amount, Decimal.fromInt(60));
-  });
+      ]);
+      expect(base.ingredients.map((item) => item.ingredientId), [
+        'chicken',
+        'egg',
+      ]);
+      expect(base.ingredients.first.quantity.amount, Decimal.fromInt(60));
+    },
+  );
 
   test('escala por repeticiones usando solo los insumos sustituidos', () {
     final base = _baseRecipe();
