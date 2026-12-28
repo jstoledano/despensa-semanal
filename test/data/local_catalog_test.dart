@@ -49,21 +49,21 @@ void main() {
 
       expect(loads, 1);
       expect(catalog.schemaVersion, 1);
-      expect(catalog.catalogVersion, 1);
+      expect(catalog.catalogVersion, 2);
       expect(catalog.ingredients, seed.ingredients);
       expect(catalog.recipes, seed.recipes);
-      expect(catalog.ingredients, hasLength(14));
-      expect(catalog.recipes, hasLength(5));
+      expect(catalog.ingredients, hasLength(136));
+      expect(catalog.recipes, hasLength(36));
 
       final metadata = await repository.readMetadata();
       expect(metadata, isNotNull);
       expect(metadata!.schemaVersion, 1);
-      expect(metadata.catalogVersion, 1);
+      expect(metadata.catalogVersion, 2);
 
       expect(await tableCounts(database), {
-        'ingredients': 14,
-        'recipes': 5,
-        'recipe_ingredients': 19,
+        'ingredients': 136,
+        'recipes': 36,
+        'recipe_ingredients': 155,
         'catalog_metadata': 1,
       });
       final tables = await database.select(
@@ -222,8 +222,8 @@ void main() {
       final recovered = await repository.loadOrSeedCatalog(
         () async => seedFromAssets(),
       );
-      expect(recovered.ingredients, hasLength(14));
-      expect(recovered.recipes, hasLength(5));
+      expect(recovered.ingredients, hasLength(136));
+      expect(recovered.recipes, hasLength(36));
     });
 
     test('conserva campos opcionales y decimales exactos', () async {

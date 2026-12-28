@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": 1,
+  "catalog_version": 2,
   "ingredients": [
     {
       "id": "chicken",
@@ -85,6 +85,1401 @@
       "name": "Flor de calabaza",
       "category": "vegetable",
       "canonical_unit": "ml"
+    },
+    {
+      "id": "ing_aceituna",
+      "name": "Aceituna",
+      "category": "fat",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Aceituna sin hueso",
+        "Aceitunas",
+        "Aceitunas sin hueso"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_acelga",
+      "name": "Acelga",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Acelga cocida",
+        "acelgas"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_aguacate",
+      "name": "Aguacate",
+      "category": "fat",
+      "canonical_unit": "piece",
+      "aliases": [
+        "aguacate"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_almendra",
+      "name": "Almendra",
+      "category": "fat",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Almendras",
+        "almendra",
+        "almendras"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_alubia",
+      "name": "Alubia",
+      "category": "legume",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_alverjon",
+      "name": "Alverjón",
+      "category": "legume",
+      "canonical_unit": "ml",
+      "aliases": [
+        "alverjones"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_amaranto_tostado",
+      "name": "Amaranto tostado",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_apio",
+      "name": "Apio",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_arandano_seco",
+      "name": "Arándano seco",
+      "category": "fruit",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Arándanos secos",
+        "arandanos secos"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_arroz",
+      "name": "Arroz",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Arroz cocido"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_avena",
+      "name": "Avena",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Avena cocida",
+        "avena"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_bistec_de_res_o_cerdo",
+      "name": "Bistec de res o cerdo",
+      "category": "animal_protein",
+      "canonical_unit": "g",
+      "tags": [
+        "alternative_protein",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_bolillo_sin_migajon",
+      "name": "Bolillo sin migajón",
+      "category": "cereal",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_bollo_de_hamburguesa",
+      "name": "Bollo de hamburguesa",
+      "category": "cereal",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_brocoli",
+      "name": "Brócoli",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Brócoli cocido",
+        "brócoli"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_cacahuate",
+      "name": "Cacahuate",
+      "category": "fat",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Cacahuates",
+        "Cacahuates naturales",
+        "cacahuate",
+        "cacahuates"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_calabacita",
+      "name": "Calabacita",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Calabacita asada",
+        "Calabacita en rebanadas",
+        "Calabacita picada"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_camote",
+      "name": "Camote",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "aliases": [
+        "camote"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_carne_de_cerdo",
+      "name": "Carne de cerdo",
+      "category": "animal_protein",
+      "canonical_unit": "g",
+      "aliases": [
+        "Carne de cerdo magra",
+        "Chuleta de cerdo no ahumada",
+        "Maciza de cerdo",
+        "cerdo"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_carne_de_pollo_res_o_cerdo",
+      "name": "Carne de pollo, res o cerdo",
+      "category": "animal_protein",
+      "canonical_unit": "g",
+      "tags": [
+        "alternative_protein",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_carne_de_res",
+      "name": "Carne de res",
+      "category": "animal_protein",
+      "canonical_unit": "g",
+      "aliases": [
+        "Bistec",
+        "Bistec de res",
+        "Carne de res cocida y deshebrada",
+        "Carne de res maciza",
+        "Machaca de res",
+        "Maciza de res",
+        "Pulpa de res molida",
+        "bistec de res",
+        "res"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_carne_molida_pulpa_res_o_cerdo",
+      "name": "Carne molida de pulpa de res o cerdo",
+      "category": "animal_protein",
+      "canonical_unit": "g",
+      "tags": [
+        "alternative_protein",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_cereal_de_caja_sin_azucar",
+      "name": "Cereal de caja sin azúcar",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_chabacano",
+      "name": "Chabacano",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_charales_frescos",
+      "name": "Charales frescos",
+      "category": "animal_protein",
+      "canonical_unit": "g",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_chayote",
+      "name": "Chayote",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Chayote cocido",
+        "Chayote hervido",
+        "Chayotes"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_chicharo",
+      "name": "Chícharo",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Chícharo cocido",
+        "chicharos"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_chicozapote",
+      "name": "Chicozapote",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_chile_poblano",
+      "name": "Chile poblano",
+      "category": "vegetable",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Chile poblano en rajas"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_ciruela",
+      "name": "Ciruela",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Ciruela roja o amarilla"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_col",
+      "name": "Col",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Col cruda"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_coliflor",
+      "name": "Coliflor",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Coliflor cocida"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_durazno_amarillo",
+      "name": "Durazno amarillo",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "aliases": [
+        "durazno amarillo"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_ejote",
+      "name": "Ejote",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Ejote cocido"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_elote",
+      "name": "Elote",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Elote cocido",
+        "Elote desgranado",
+        "Elote desgranado cocido"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_espagueti",
+      "name": "Espagueti",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Espagueti cocido",
+        "Espaguetti cocido"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_espinaca",
+      "name": "Espinaca",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Espinaca cocida",
+        "espinacas"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_fideo",
+      "name": "Fideo",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Fideo cocido"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_fresa",
+      "name": "Fresa",
+      "category": "fruit",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Fresa entera",
+        "Fresa rebanada"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_frijol",
+      "name": "Frijol",
+      "category": "legume",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Frijol entero",
+        "Frijoles",
+        "frijoles"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_galleta_habanera",
+      "name": "Galleta habanera",
+      "category": "cereal",
+      "canonical_unit": "piece",
+      "aliases": [
+        "galletas habaneras"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_galleta_maria",
+      "name": "Galleta maría",
+      "category": "cereal",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Galletas marías",
+        "galletas marías"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_galletas_de_maiz_horneadas_sin_grasa",
+      "name": "Galletas de maíz horneadas sin grasa",
+      "category": "cereal",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_garbanzo",
+      "name": "Garbanzo",
+      "category": "legume",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Garbanzo cocido",
+        "garbanzos"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_germen_de_alfalfa",
+      "name": "Germen de alfalfa",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_granada_roja",
+      "name": "Granada roja",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_granola_baja_en_grasa",
+      "name": "Granola baja en grasa",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_guayaba",
+      "name": "Guayaba",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Guayabas chicas"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_haba",
+      "name": "Haba",
+      "category": "legume",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Haba seca cocida"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_higo",
+      "name": "Higo",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_huitlacoche",
+      "name": "Huitlacoche",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Huitlacoche cocido"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_jicama",
+      "name": "Jícama",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_jocoque",
+      "name": "Jocoque",
+      "category": "dairy",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_kiwi",
+      "name": "Kiwi",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_leche_descremada",
+      "name": "Leche descremada",
+      "category": "dairy",
+      "canonical_unit": "ml",
+      "aliases": [
+        "leche",
+        "leche descremada"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_lenteja",
+      "name": "Lenteja",
+      "category": "legume",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Lenteja cocida"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_maiz_pozolero",
+      "name": "Maíz pozolero",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_mamey",
+      "name": "Mamey",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_mandarina",
+      "name": "Mandarina",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Tangerina",
+        "mandarina",
+        "tangerina"
+      ],
+      "tags": [
+        "alias_tangerina",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_mango",
+      "name": "Mango",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Mango ataúlfo"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_manzana",
+      "name": "Manzana",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "aliases": [
+        "manzana"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_melon",
+      "name": "Melón",
+      "category": "fruit",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Melón picado",
+        "melón"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_mezcla_calabacita_zanahoria",
+      "name": "Calabacita y zanahoria",
+      "category": "mixture",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Calabacita y zanahoria hervidas"
+      ],
+      "tags": [
+        "culinary_review_pending",
+        "shared_quantity"
+      ]
+    },
+    {
+      "id": "ing_mezcla_champinon_cebollita_cambray",
+      "name": "Champiñones y cebollitas cambray",
+      "category": "mixture",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending",
+        "shared_quantity"
+      ]
+    },
+    {
+      "id": "ing_mezcla_jitomate_cebolla",
+      "name": "Jitomate y cebolla",
+      "category": "mixture",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Cebolla y jitomate",
+        "Jitomate y cebolla picada"
+      ],
+      "tags": [
+        "culinary_review_pending",
+        "shared_quantity"
+      ]
+    },
+    {
+      "id": "ing_mezcla_jitomate_cebolla_chile_serrano",
+      "name": "Jitomate, cebolla y chile serrano",
+      "category": "mixture",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending",
+        "shared_quantity"
+      ]
+    },
+    {
+      "id": "ing_mezcla_lechuga_rabano",
+      "name": "Lechuga y rábano",
+      "category": "mixture",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending",
+        "shared_quantity"
+      ]
+    },
+    {
+      "id": "ing_mezcla_pimiento_cebolla",
+      "name": "Pimiento rojo y cebolla",
+      "category": "mixture",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending",
+        "shared_quantity"
+      ]
+    },
+    {
+      "id": "ing_mezcla_zanahoria_calabacita_chayote",
+      "name": "Zanahoria, calabacita y chayote",
+      "category": "mixture",
+      "canonical_unit": "ml",
+      "aliases": [
+        "zanahoria, calabacita y chayote"
+      ],
+      "tags": [
+        "culinary_review_pending",
+        "shared_quantity"
+      ]
+    },
+    {
+      "id": "ing_mezcla_zanahoria_chicharo",
+      "name": "Zanahoria y chícharos",
+      "category": "mixture",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending",
+        "shared_quantity"
+      ]
+    },
+    {
+      "id": "ing_naranja",
+      "name": "Naranja",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_nopal",
+      "name": "Nopal",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Nopal cocido",
+        "Nopales",
+        "Nopales asados",
+        "Nopales picados cocidos",
+        "nopales",
+        "nopales picados"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_nuez",
+      "name": "Nuez",
+      "category": "fat",
+      "canonical_unit": "piece",
+      "aliases": [
+        "nuez"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_palomitas_de_maiz_sin_grasa",
+      "name": "Palomitas de maíz sin grasa",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_pan_de_caja",
+      "name": "Pan de caja",
+      "category": "cereal",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_pan_tostado",
+      "name": "Pan tostado",
+      "category": "cereal",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Pan tostado integral",
+        "pan tostado"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_papa",
+      "name": "Papa",
+      "category": "cereal",
+      "canonical_unit": "piece",
+      "aliases": [
+        "papa"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_papaya",
+      "name": "Papaya",
+      "category": "fruit",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Papaya picada",
+        "papaya",
+        "papaya picada"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_pasa",
+      "name": "Pasas",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_pasta",
+      "name": "Pasta",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Pasta cocida",
+        "Pasta de moñito cocida"
+      ],
+      "tags": [
+        "culinary_review_pending",
+        "spelling_monito"
+      ]
+    },
+    {
+      "id": "ing_pavo",
+      "name": "Pavo",
+      "category": "animal_protein",
+      "canonical_unit": "g",
+      "aliases": [
+        "pavo"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_pepino",
+      "name": "Pepino",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_pera",
+      "name": "Pera",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_pescado",
+      "name": "Pescado",
+      "category": "animal_protein",
+      "canonical_unit": "g",
+      "aliases": [
+        "Filete de pescado",
+        "pescado"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_pimiento",
+      "name": "Pimiento",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Pimiento cocido",
+        "Pimiento rojo o verde"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_pina",
+      "name": "Piña",
+      "category": "fruit",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Piña picada"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_platano",
+      "name": "Plátano",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_platano_dominico",
+      "name": "Plátano dominico",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_platano_tabasco",
+      "name": "Plátano tabasco",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_queso_blanco",
+      "name": "Queso blanco",
+      "category": "dairy",
+      "canonical_unit": "g",
+      "aliases": [
+        "quesos blancos bajos en grasa"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_queso_cottage_o_requeson",
+      "name": "Queso cottage o requesón",
+      "category": "dairy",
+      "canonical_unit": "ml",
+      "aliases": [
+        "requesón o cottage"
+      ],
+      "tags": [
+        "alternative_dairy",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_queso_oaxaca",
+      "name": "Queso oaxaca",
+      "category": "dairy",
+      "canonical_unit": "g",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_salvado_de_trigo",
+      "name": "Salvado de trigo",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_sandia",
+      "name": "Sandía",
+      "category": "fruit",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Sandía picada",
+        "sandía"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_sardina",
+      "name": "Sardina",
+      "category": "animal_protein",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Sardina en tomate",
+        "sardina"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_semilla_de_calabaza",
+      "name": "Semillas de calabaza",
+      "category": "fat",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_semilla_de_girasol",
+      "name": "Semilla de girasol",
+      "category": "fat",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_seta",
+      "name": "Seta",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Hongos o setas cocidas",
+        "Seta cocida",
+        "hongos o setas"
+      ],
+      "tags": [
+        "culinary_review_pending",
+        "synonym_hongo_seta"
+      ]
+    },
+    {
+      "id": "ing_sope_de_maiz",
+      "name": "Sope de maíz",
+      "category": "cereal",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_telera_sin_migajon",
+      "name": "Telera sin migajón",
+      "category": "cereal",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_toronja",
+      "name": "Toronja",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_tostada_de_maiz_horneada",
+      "name": "Tostada de maíz horneada",
+      "category": "cereal",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Tostada horneada de maíz"
+      ],
+      "tags": [
+        "culinary_review_pending",
+        "menu_side"
+      ]
+    },
+    {
+      "id": "ing_trucha",
+      "name": "Trucha",
+      "category": "animal_protein",
+      "canonical_unit": "g",
+      "aliases": [
+        "Trucha fresca"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_tuna",
+      "name": "Tuna",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_uva",
+      "name": "Uva",
+      "category": "fruit",
+      "canonical_unit": "piece",
+      "aliases": [
+        "Uvas",
+        "uvas"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_verdura",
+      "name": "Verdura",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Verdura hervida"
+      ],
+      "tags": [
+        "culinary_review_pending",
+        "generic"
+      ]
+    },
+    {
+      "id": "ing_verduras_mixtas",
+      "name": "Verduras mixtas",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Verdura: jitomate y nopales",
+        "Verdura: lechuga, jitomate y cebolla",
+        "Verduras mixtas: zanahoria, chayote, pimiento, cebolla, jitomate y calabaza",
+        "Verduras: pimientos y cebolla"
+      ],
+      "tags": [
+        "culinary_review_pending",
+        "variable_composition"
+      ]
+    },
+    {
+      "id": "ing_yogur_descremado",
+      "name": "Yogur descremado",
+      "category": "dairy",
+      "canonical_unit": "ml",
+      "aliases": [
+        "yogur"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_yogur_natural_sin_azucar",
+      "name": "Yogur natural sin azúcar",
+      "category": "dairy",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "ing_zanahoria",
+      "name": "Zanahoria",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "prep_alubias_caldosas",
+      "name": "Alubias caldosas",
+      "category": "legume",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending",
+        "menu_side"
+      ]
+    },
+    {
+      "id": "prep_arroz_blanco",
+      "name": "Arroz blanco",
+      "category": "cereal",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending",
+        "menu_side"
+      ]
+    },
+    {
+      "id": "prep_caldo_de_pollo",
+      "name": "Caldo de pollo",
+      "category": "animal_protein",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Caldo de pollo sin grasa"
+      ],
+      "tags": [
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "prep_ensalada_de_nopales",
+      "name": "Ensalada de nopales",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending",
+        "menu_side"
+      ]
+    },
+    {
+      "id": "prep_ensalada_de_verduras_mixtas",
+      "name": "Ensalada de verduras mixtas",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "aliases": [
+        "ensalada mixta de verduras"
+      ],
+      "tags": [
+        "culinary_review_pending",
+        "explicit_garnish_label"
+      ]
+    },
+    {
+      "id": "prep_frijoles_caldosos",
+      "name": "Frijoles caldosos",
+      "category": "legume",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending",
+        "menu_side"
+      ]
+    },
+    {
+      "id": "prep_frijoles_cocidos",
+      "name": "Frijoles cocidos",
+      "category": "legume",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Frijol cocido"
+      ],
+      "tags": [
+        "culinary_review_pending",
+        "menu_side"
+      ]
+    },
+    {
+      "id": "prep_frijoles_de_la_olla",
+      "name": "Frijoles de la olla",
+      "category": "legume",
+      "canonical_unit": "ml",
+      "aliases": [
+        "frijoles de la olla"
+      ],
+      "tags": [
+        "culinary_review_pending",
+        "example",
+        "menu_side"
+      ]
+    },
+    {
+      "id": "prep_frijoles_machacados",
+      "name": "Frijoles machacados",
+      "category": "legume",
+      "canonical_unit": "ml",
+      "aliases": [
+        "Frijol machacado",
+        "frijoles machacados"
+      ],
+      "tags": [
+        "culinary_review_pending",
+        "menu_side"
+      ]
+    },
+    {
+      "id": "prep_guacamole",
+      "name": "Guacamole",
+      "category": "fat",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending",
+        "menu_side"
+      ]
+    },
+    {
+      "id": "prep_pico_de_gallo",
+      "name": "Pico de gallo",
+      "category": "vegetable",
+      "canonical_unit": "ml",
+      "tags": [
+        "culinary_review_pending",
+        "menu_side"
+      ]
+    },
+    {
+      "id": "prep_salsa_de_jitomate_natural",
+      "name": "Salsa de jitomate natural",
+      "category": "condiment",
+      "canonical_unit": "piece",
+      "tags": [
+        "culinary_review_pending"
+      ]
     }
   ]
 }

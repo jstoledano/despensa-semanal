@@ -583,7 +583,7 @@ class CatalogBuilder:
         # Record the mixed-unit note for documentary.
         self.mixed_unit_pending = {
             entity_id: (
-                "unidades mixtas documentadas; se elige «"
+                "mixed_units: unidades mixtas documentadas; se elige «"
                 + assignment
                 + "» como unidad canónica y no se convierten otras unidades sin factor validado"
             )
@@ -663,11 +663,12 @@ class CatalogBuilder:
         if not quantities:
             if entity.get("component_occ_refs"):
                 target.append(
-                    "solo documentado como componente de preparaciones/mezclas; "
-                    "sin cantidad propia (cantidad compartida o al gusto)"
+                    "component_only: solo documentado como componente de "
+                    "preparaciones/mezclas; sin cantidad propia (cantidad "
+                    "compartida o al gusto)"
                 )
             else:
-                target.append("sin ocurrencias con cantidad documentada")
+                target.append("missing_quantity: sin ocurrencias con cantidad documentada")
             return
         issue_keys: set[str] = set()
         for occurrence, q in quantities:
@@ -676,20 +677,20 @@ class CatalogBuilder:
                 code = payload["code"]
                 detail = payload["detail"]
                 if code == "incompatible_unit":
-                    issue_keys.add(f"unidad incompatible en ocurrencia: {detail} ({q.get('raw') if isinstance(q, dict) else ''})")
+                    issue_keys.add(f"incompatible_unit: ocurrencia con {detail}")
                 elif code == "non_representable_fraction":
-                    issue_keys.add(f"fracción no representable en ocurrencia: {detail}")
+                    issue_keys.add(f"non_representable_fraction: ocurrencia con {detail}")
                 elif code == "to_taste":
-                    issue_keys.add("cantidad «al gusto» sin cantidad numérica en ocurrencia")
+                    issue_keys.add("to_taste: cantidad «al gusto» sin cantidad numérica en ocurrencia")
                 elif code == "missing_quantity":
-                    issue_keys.add("ocurrencia sin cantidad documentada")
+                    issue_keys.add("missing_quantity: ocurrencia sin cantidad documentada")
                 else:
                     issue_keys.add(f"{code}: {detail}")
                 continue
             if canonical_unit is not None and payload["family"] != canonical_unit:
                 issue_keys.add(
-                    f"unidad documentada distinta de la canónica: {payload['family']} "
-                    f"≠ {canonical_unit} ({q.get('raw') if isinstance(q, dict) else ''})"
+                    f"unit_mismatch: {payload['family']} ≠ {canonical_unit} "
+                    f"({q.get('raw') if isinstance(q, dict) else ''})"
                 )
         if entity_id in getattr(self, "mixed_unit_pending", {}):
             issue_keys.add(self.mixed_unit_pending[entity_id])
@@ -1184,7 +1185,8 @@ class CatalogBuilder:
                 self._collect_entity_direct_pending(entity_id, canonical, pending)
                 if not app_ingredient_id_value:
                     pending.append(
-                        "sin unidad canónica utilizable; no se incluye en ingredients.json"
+                        "without_canonical_unit: sin unidad canónica utilizable; "
+                        "no se incluye en ingredients.json"
                     )
                 if not app_ingredient_id_value and not pending:
                     pending.append("sin cantidad ni unidad canónica documentada")

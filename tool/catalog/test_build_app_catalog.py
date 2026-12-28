@@ -528,6 +528,14 @@ class BuildAppCatalogTest(unittest.TestCase):
                 [],
             )
 
+    def test_committed_assets_match_deterministic_build(self):
+        self.assertEqual(
+            builder.check_committed(
+                HERE / "cartera_inventory.json", builder.DEFAULT_OUTPUT_DIR
+            ),
+            [],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

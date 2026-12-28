@@ -27,6 +27,17 @@ conexión y el manifiesto release no declara `INTERNET`.
 aislado que abre su propia base, ejecuta `loadOrSeedCatalog` y la cierra; no es
 el camino de arranque de `main()`.
 
+## Catálogo empaquetado v2
+
+Los assets `ingredients.json` y `recipes.json` están en `catalog_version` 2
+(136 ingredientes y 36 recetas operativas) y se cargan con los mismos modelos
+`SeedCatalog`; el esquema SQLite permanece en v6 sin cambios. El archivo
+adicional `assets/data/documentary.json` es un índice documental compacto con
+las 306 entidades de la cartera, enlaces a ids de app, cantidades originales,
+páginas, ambigüedades y motivos concretos de pendientes. Se declara como
+asset en `pubspec.yaml` para consulta en la próxima etapa; el cargador actual
+de semillas no lo modifica. Su esquema se documenta en `assets/data/README.md`.
+
 ## Clases públicas
 
 ### `LocalDatabase` (`lib/data/local/local_database.dart`)

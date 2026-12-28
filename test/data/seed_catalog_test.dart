@@ -85,11 +85,14 @@ void main() {
       );
 
       expect(catalog.schemaVersion, 1);
-      expect(catalog.catalogVersion, 1);
-      expect(catalog.ingredients, hasLength(14));
-      expect(catalog.recipes, hasLength(5));
-      expect(catalog.ingredients.map((item) => item.id).toSet(), hasLength(14));
-      expect(catalog.recipes.map((item) => item.id).toSet(), hasLength(5));
+      expect(catalog.catalogVersion, 2);
+      expect(catalog.ingredients, hasLength(136));
+      expect(catalog.recipes, hasLength(36));
+      expect(
+        catalog.ingredients.map((item) => item.id).toSet(),
+        hasLength(136),
+      );
+      expect(catalog.recipes.map((item) => item.id).toSet(), hasLength(36));
 
       final mexicanEggs = catalog.recipes.firstWhere(
         (recipe) => recipe.id == 'mexican_eggs',
@@ -144,20 +147,24 @@ void main() {
         'mushroom_omelette': 'printed_page_25:pdf_page_26:md_lines_890-895',
       };
 
-      for (final recipe in catalog.recipes) {
-        final expected = expectedIngredients[recipe.id];
-        expect(expected, isNotNull, reason: 'Receta inesperada: ${recipe.id}');
+      for (final recipeId in expectedSources.keys) {
+        final recipe = catalog.recipes.firstWhere(
+          (item) => item.id == recipeId,
+          orElse: () => throw StateError('Falta receta aprobada: $recipeId'),
+        );
+        final expected = expectedIngredients[recipeId];
+        expect(expected, isNotNull, reason: 'Receta inesperada: $recipeId');
         final actual = {
           for (final ingredient in recipe.ingredients)
             ingredient.ingredientId:
                 '${ingredient.quantity.amount} ${ingredient.quantity.unit.code}',
         };
-        expect(actual, expected, reason: recipe.id);
-        expect(recipe.baseServings, 1, reason: recipe.id);
+        expect(actual, expected, reason: recipeId);
+        expect(recipe.baseServings, 1, reason: recipeId);
         expect(
           recipe.source,
-          contains(expectedSources[recipe.id]!),
-          reason: recipe.id,
+          contains(expectedSources[recipeId]!),
+          reason: recipeId,
         );
       }
     });
