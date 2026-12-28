@@ -18,7 +18,7 @@ void main() {
     'instructions': 'Cocinar la pechuga hasta que esté cocida.',
     'base_servings': 2,
     'ingredients': [
-      {'ingredient_id': 'chicken_breast', 'quantity': 120, 'unit': 'g'},
+      {'ingredient_id': 'chicken_breast', 'quantity': '120', 'unit': 'g'},
     ],
     'source': 'internal:sample',
   };
@@ -51,7 +51,7 @@ void main() {
       );
 
       expect(Quantity.fromJson(quantity.toJson()), quantity);
-      expect(quantity.toJson(), {'amount': 2.5, 'unit': 'ml'});
+      expect(quantity.toJson(), {'amount': '2.5', 'unit': 'ml'});
     });
   });
 
@@ -88,10 +88,18 @@ void main() {
 
       expect(ingredient.toJson(), {
         'ingredient_id': 'chicken_breast',
-        'quantity': 60,
+        'quantity': '60',
         'unit': 'g',
       });
       expect(RecipeIngredient.fromJson(ingredient.toJson()), ingredient);
+      expect(
+        RecipeIngredient.fromJson(const {
+          'ingredient_id': 'chicken_breast',
+          'quantity': 60,
+          'unit': 'g',
+        }),
+        ingredient,
+      );
     });
 
     test('rechaza JSON inválido', () {

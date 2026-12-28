@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:despensa_semanal/domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,16 +32,36 @@ void main() {
       expect(Decimal.parse('2') > Decimal.parse('1.99'), isTrue);
     });
 
-    test('serializa y deserializa números y cadenas decimales', () {
+    test('serializa como cadena decimal y acepta números al leer', () {
       expect(Decimal.fromJson(60), Decimal.fromInt(60));
-      expect(Decimal.fromInt(60).toJson(), 60);
+      expect(Decimal.fromInt(60).toJson(), '60');
       expect(Decimal.fromJson(2.5), Decimal.parse('2.5'));
-      expect(Decimal.parse('2.5').toJson(), 2.5);
+      expect(Decimal.parse('2.5').toJson(), '2.5');
       expect(Decimal.fromJson('0.250'), Decimal.parse('0.25'));
+      expect(Decimal.fromJson(1e-8), Decimal.parse('0.00000001'));
       expect(
         Decimal.fromJson(Decimal.parse('1.125').toJson()),
         Decimal.parse('1.125'),
       );
+    });
+
+    test('recupera exactamente valores vía JSON estándar', () {
+      const rawValues = [
+        '0.1',
+        '0.00000001',
+        '123456789012345678901234567890.123456789',
+      ];
+
+      for (final raw in rawValues) {
+        final value = Decimal.parse(raw);
+        final decoded = Decimal.fromJson(
+          jsonDecode(jsonEncode(value.toJson())),
+        );
+
+        expect(decoded, value);
+        expect(decoded.toString(), raw);
+        expect(jsonEncode(value.toJson()), '"$raw"');
+      }
     });
 
     test('rechaza representaciones inválidas', () {

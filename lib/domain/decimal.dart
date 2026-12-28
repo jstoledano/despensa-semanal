@@ -3,8 +3,9 @@
 /// Quantities are stored as unscaled integer units with a decimal scale, so
 /// additions, subtractions and multiplications do not introduce binary
 /// floating-point artifacts. Values are normalized (no trailing fractional
-/// zeros) and serialized to JSON as numbers; deserialization also accepts
-/// decimal strings for exact round-tripping when needed.
+/// zeros) and serialized to JSON as decimal strings so JavaScript and other
+/// IEEE-754 consumers do not lose precision. Deserialization accepts decimal
+/// strings as well as JSON numbers for interoperability.
 final class Decimal implements Comparable<Decimal> {
   Decimal._(this._unscaled, this._scale);
 
@@ -95,12 +96,7 @@ final class Decimal implements Comparable<Decimal> {
 
   double toDouble() => double.parse(toString());
 
-  num toJson() {
-    if (_scale == 0) {
-      return _unscaled.toInt();
-    }
-    return double.parse(toString());
-  }
+  String toJson() => toString();
 
   static Decimal _normalized(BigInt unscaled, int scale) {
     if (scale < 0) {
