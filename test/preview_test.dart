@@ -29,8 +29,11 @@ void main() {
     }
 
     await tap(find.text('Huevos a la mexicana'));
+    expect(find.textContaining('Añadir a compras · 1 ración'), findsOneWidget);
     await tap(find.textContaining('Añadir a compras'));
+    expect(find.textContaining('En compras · 1 ración'), findsOneWidget);
     await tap(find.byTooltip('Aumentar raciones'));
+    expect(find.textContaining('En compras · 2 raciones'), findsOneWidget);
     await tap(find.text('Compras'));
     expect(find.text('4 piezas'), findsOneWidget);
     await tap(find.text('Aceite'));

@@ -59,6 +59,14 @@ String portionAmountLabel(Decimal amount) {
   return amount == Decimal.fromInt(1) ? '1 porción' : '$amount porciones';
 }
 
+String servingCountLabel(int servings) {
+  return servings == 1 ? '1 ración' : '$servings raciones';
+}
+
+String ingredientCountLabel(int count) {
+  return count == 1 ? '1 ingrediente' : '$count ingredientes';
+}
+
 const _weekdayShort = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 const _monthShort = [
   'ene',

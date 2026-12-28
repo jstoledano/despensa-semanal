@@ -478,8 +478,8 @@ final class _RecipeCard extends StatelessWidget {
         ? null
         : 'Variante de ${baseRecipeName ?? variant!.baseRecipeId}';
     final planStatus = batches == 0
-        ? '${recipe.ingredients.length} ingredientes'
-        : 'En compras · ${batches * recipe.baseServings} raciones';
+        ? ingredientCountLabel(recipe.ingredients.length)
+        : 'En compras · ${servingCountLabel(batches * recipe.baseServings)}';
     return Card(
       key: ValueKey(recipe.id),
       color: Colors.white,
@@ -533,7 +533,8 @@ final class _RecipeCard extends StatelessWidget {
                     ? FilledButton(
                         onPressed: () => onChanged(1),
                         child: Text(
-                          'Añadir a compras · ${recipe.baseServings} ración',
+                          'Añadir a compras · '
+                          '${servingCountLabel(recipe.baseServings)}',
                         ),
                       )
                     : Row(

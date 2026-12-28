@@ -138,8 +138,7 @@ final class _KitchenSectionState extends ConsumerState<KitchenSection> {
               child: ListTile(
                 title: Text(entry.recipe.name),
                 subtitle: Text(
-                  'En plan: ${entry.batches * entry.recipe.baseServings} '
-                  'porciones · ${entry.batches} '
+                  'En plan: ${_portionsLabel(Decimal.fromInt(entry.batches * entry.recipe.baseServings))} · ${entry.batches} '
                   '${entry.batches == 1 ? "lote" : "lotes"}',
                 ),
                 trailing: FilledButton(
@@ -174,10 +173,13 @@ final class _KitchenSectionState extends ConsumerState<KitchenSection> {
     final id = batch.id!;
     final recipe = widget.recipes[batch.recipeId];
     final name = recipe?.name ?? batch.recipeId;
-    final lineage = batch.sourceBatchId == null
+    final sourceBatchId = batch.sourceBatchId;
+    final sourcePortions = batch.sourcePortions;
+    final lineage = sourceBatchId == null
         ? null
-        : 'Sobrante del lote #${batch.sourceBatchId} · '
-              '${_portionsLabel(batch.sourcePortions!)} reutilizadas.';
+        : 'Sobrante del lote #$sourceBatchId · '
+              '${_portionsLabel(sourcePortions!)} '
+              '${sourcePortions == Decimal.fromInt(1) ? "reutilizada" : "reutilizadas"}.';
     final conservation = recipe?.storageSuggestion == null
         ? 'Conservación sin verificar'
         : 'Conservación: ${recipe!.storageSuggestion}';

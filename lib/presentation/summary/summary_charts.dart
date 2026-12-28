@@ -119,7 +119,8 @@ final class _PurchaseBreakdownChartState extends State<PurchaseBreakdownChart> {
     ].join(', ');
     final missingNote = missing.isEmpty
         ? ''
-        : ' ${missing.length} ingredientes sin precio no se incluyen.';
+        : ' ${ingredientCountLabel(missing.length)} sin precio '
+              '${missing.length == 1 ? "no se incluye" : "no se incluyen"}.';
     final totalLabel = widget.summary.isTotalPartial
         ? 'Total parcial'
         : 'Total';

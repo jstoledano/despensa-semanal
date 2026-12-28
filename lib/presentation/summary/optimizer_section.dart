@@ -291,9 +291,12 @@ String _actionText(
 }
 
 String _metricsText(String label, PlanMetrics metrics) {
+  final missingPriceLabel = metrics.missingPriceCount == 1
+      ? 'falta 1 precio'
+      : 'faltan ${metrics.missingPriceCount} precios';
   final cost = metrics.isCostPartial
       ? 'Costo parcial ${optimizerMoneyLabel(metrics.costMxn)} '
-            '(faltan ${metrics.missingPriceCount} precios)'
+            '($missingPriceLabel)'
       : 'Costo ${optimizerMoneyLabel(metrics.costMxn)}';
   final active = metrics.activeMinutes == null
       ? 'Tiempo activo sin datos'

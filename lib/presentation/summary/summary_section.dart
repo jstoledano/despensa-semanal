@@ -555,7 +555,8 @@ final class _UpcomingCalendarState extends State<_UpcomingCalendar> {
             selected: selected,
             label:
                 'Día ${calendarDayLabel(day.date, today: widget.today)}, '
-                '${portionAmountLabel(day.totalPortions)} reservadas. '
+                '${portionAmountLabel(day.totalPortions)} '
+                '${day.totalPortions == Decimal.fromInt(1) ? "reservada" : "reservadas"}. '
                 'Toca para seleccionar.',
             excludeSemantics: true,
             child: InkWell(
