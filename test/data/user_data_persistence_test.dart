@@ -146,46 +146,107 @@ void main() {
     );
   });
 
-  test('persiste preferencias de optimización sin borrar el presupuesto', () async {
-    final directory = Directory.systemTemp.createTempSync(
-      'despensa_semanal_preferences_',
-    );
-    try {
-      final file = File('${directory.path}/despensa_semanal.sqlite');
-      final database = LocalDatabase(NativeDatabase(file));
-      final repository = UserDataRepository(database);
+  test(
+    'persiste preferencias de optimización sin borrar el presupuesto',
+    () async {
+      final directory = Directory.systemTemp.createTempSync(
+        'despensa_semanal_preferences_',
+      );
+      try {
+        final file = File('${directory.path}/despensa_semanal.sqlite');
+        final database = LocalDatabase(NativeDatabase(file));
+        final repository = UserDataRepository(database);
 
-      await repository.saveBudgetMxn(Decimal.parse('250.75'));
-      final preferences = UserPreferences(
-        priorityOrder: const [
+        await repository.saveBudgetMxn(Decimal.parse('250.75'));
+        final preferences = UserPreferences(
+          priorityOrder: const [
+            OptimizationPriority.inventoryUse,
+            OptimizationPriority.cost,
+          ],
+          preferredIngredientIds: const ['egg'],
+          vetoedIngredientIds: const ['tuna'],
+          defaultDiners: 3,
+        );
+        await repository.savePreferences(preferences);
+        await repository.saveBudgetMxn(Decimal.parse('300'));
+        await database.close();
+
+        final reopened = LocalDatabase(NativeDatabase(file));
+        addTearDown(reopened.close);
+        final restored = UserDataRepository(reopened);
+
+        expect(await restored.readBudgetMxn(), Decimal.fromInt(300));
+        expect(await restored.readPreferences(), preferences);
+        expect((await restored.readPreferences()).priorityOrder.take(2), [
           OptimizationPriority.inventoryUse,
           OptimizationPriority.cost,
-        ],
-        preferredIngredientIds: const ['egg'],
-        vetoedIngredientIds: const ['tuna'],
-        defaultDiners: 3,
-      );
-      await repository.savePreferences(preferences);
-      await repository.saveBudgetMxn(Decimal.parse('300'));
-      await database.close();
+        ]);
+      } finally {
+        directory.deleteSync(recursive: true);
+      }
+    },
+  );
 
-      final reopened = LocalDatabase(NativeDatabase(file));
-      addTearDown(reopened.close);
-      final restored = UserDataRepository(reopened);
-
-      expect(await restored.readBudgetMxn(), Decimal.fromInt(300));
-      expect(await restored.readPreferences(), preferences);
-      expect(
-        (await restored.readPreferences()).priorityOrder.take(2),
-        [
-          OptimizationPriority.inventoryUse,
-          OptimizationPriority.cost,
-        ],
+  test(
+    'migra v5 a v6 conservando presupuesto y preferencias por defecto',
+    () async {
+      final directory = Directory.systemTemp.createTempSync(
+        'despensa_semanal_migration_v6_',
       );
-    } finally {
-      directory.deleteSync(recursive: true);
-    }
-  });
+      try {
+        final file = File('${directory.path}/legacy_v5.sqlite');
+        final legacy = LocalDatabase(NativeDatabase(file));
+        await legacy.open();
+        await legacy.execute('DROP TABLE preferences');
+        await legacy.execute(
+          'CREATE TABLE preferences ('
+          'id INTEGER PRIMARY KEY CHECK (id = 1), budget_mxn TEXT'
+          ')',
+        );
+        await legacy.execute(
+          "INSERT INTO preferences (id, budget_mxn) VALUES (1, '250.75')",
+        );
+        await legacy.execute(
+          "INSERT INTO plan_items (recipe_id, batches, position) "
+          "VALUES ('mexican_eggs', 2, 0)",
+        );
+        await legacy.execute('PRAGMA user_version = 5');
+        await legacy.close();
+
+        final upgraded = LocalDatabase(NativeDatabase(file));
+        final repository = UserDataRepository(upgraded);
+        try {
+          expect(LocalDatabase.currentSchemaVersion, 6);
+          expect(await repository.readBudgetMxn(), Decimal.parse('250.75'));
+          expect(await repository.readPreferences(), UserPreferences());
+          expect(
+            (await upgraded.select('PRAGMA table_info(preferences)'))
+                .map((row) => row['name']),
+            containsAll([
+              'priorities_json',
+              'preferred_ingredients_json',
+              'vetoed_ingredients_json',
+              'default_diners',
+            ]),
+          );
+
+          await repository.savePreferences(
+            UserPreferences(
+              priorityOrder: const [OptimizationPriority.cost],
+              vetoedIngredientIds: const ['tuna'],
+              defaultDiners: 4,
+            ),
+          );
+          expect(await repository.readBudgetMxn(), Decimal.parse('250.75'));
+          expect((await repository.readPreferences()).defaultDiners, 4);
+        } finally {
+          await upgraded.close();
+        }
+      } finally {
+        directory.deleteSync(recursive: true);
+      }
+    },
+  );
 
   test('soporta migración incremental de esquema v1 a v2', () async {
     final directory = Directory.systemTemp.createTempSync(
