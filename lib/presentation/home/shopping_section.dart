@@ -100,7 +100,8 @@ final class ShoppingSection extends ConsumerWidget {
       }
       final message = movement == null
           ? 'La compra ya estaba cubierta por el inventario.'
-          : 'Compra registrada: ${quantityLabel(ingredient, movement.quantity)}';
+          : 'Compra registrada: ${quantityLabel(ingredient, movement.quantity)}'
+                '${line.surplusAmount.isPositive ? ' (incluye excedente)' : ''}';
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
     } on Object catch (error) {
@@ -177,14 +178,38 @@ final class _ShoppingLineCard extends StatelessWidget {
                 if (line.isCovered)
                   const Text('Cubierto por inventario')
                 else ...[
-                  Text(
-                    price == null
-                        ? 'Sin precio'
-                        : '${moneyLabel(price)} por '
-                              '${unitPriceLabel(line.unit)}'
-                              ' · Subtotal ${moneyLabel(subtotal!)}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  if (line.usesPackage) ...[
+                    Text(
+                      'Paquete cerrado: ${line.packageCount} × '
+                      '${unitAmountLabel(line.presentation!.packageAmount!, line.unit)} '
+                      '(redondeo hacia arriba)',
+                      key: ValueKey('package_${line.ingredientId}'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    Text(
+                      'Excedente: '
+                      '${unitAmountLabel(line.surplusAmount, line.unit)}',
+                      key: ValueKey('surplus_${line.ingredientId}'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    Text(
+                      line.isMissingPrice
+                          ? 'Paquete sin precio'
+                          : '${moneyLabel(line.presentation!.packagePriceMxn!)} '
+                                'por paquete · Costo real '
+                                '${moneyLabel(subtotal!)}',
+                      key: ValueKey('real_cost_${line.ingredientId}'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ] else
+                    Text(
+                      price == null
+                          ? 'Sin precio'
+                          : '${moneyLabel(price)} por '
+                                '${unitPriceLabel(line.unit)}'
+                                ' · Subtotal ${moneyLabel(subtotal!)}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton.icon(

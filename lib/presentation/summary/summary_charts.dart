@@ -34,6 +34,37 @@ final class _PurchaseBreakdownChartState extends State<PurchaseBreakdownChart> {
         : quantityLabel(ingredient, line.netAmount);
   }
 
+  String _packageSummaryFor(ShoppingLine line) {
+    if (!line.usesPackage) {
+      return '';
+    }
+    final packageAmount = line.presentation!.packageAmount!;
+    final countLabel = line.packageCount == 1
+        ? '1 paquete'
+        : '${line.packageCount} paquetes';
+    return '$countLabel de ${unitAmountLabel(packageAmount, line.unit)} · '
+        'Excedente ${unitAmountLabel(line.surplusAmount, line.unit)}';
+  }
+
+  String _lineDetailFor(ShoppingLine line) {
+    final packageSummary = _packageSummaryFor(line);
+    final quantity = _quantityFor(line);
+    return packageSummary.isEmpty ? quantity : '$quantity · $packageSummary';
+  }
+
+  String _priceDetailFor(ShoppingLine line) {
+    if (line.usesPackage) {
+      final packagePrice = line.presentation!.packagePriceMxn;
+      return packagePrice == null
+          ? 'Paquete sin precio'
+          : '${moneyLabel(packagePrice)} por paquete';
+    }
+    final price = line.unitPriceMxn;
+    return price == null
+        ? 'Sin precio'
+        : '${moneyLabel(price)} por ${unitPriceLabel(line.unit)}';
+  }
+
   int _compareLines(ShoppingLine a, ShoppingLine b) {
     final byName = _nameFor(a).compareTo(_nameFor(b));
     if (byName != 0) {
@@ -83,7 +114,8 @@ final class _PurchaseBreakdownChartState extends State<PurchaseBreakdownChart> {
   ) {
     final entries = [
       for (final line in known)
-        '${_nameFor(line)} ${moneyLabel(line.subtotalMxn!)}',
+        '${_nameFor(line)} ${moneyLabel(line.subtotalMxn!)} '
+            '(${_lineDetailFor(line)})',
     ].join(', ');
     final missingNote = missing.isEmpty
         ? ''
@@ -107,11 +139,11 @@ final class _PurchaseBreakdownChartState extends State<PurchaseBreakdownChart> {
     }
     final known = [
       for (final line in pending)
-        if (line.unitPriceMxn != null) line,
+        if (!line.isMissingPrice) line,
     ]..sort(_compareLines);
     final missing = [
       for (final line in pending)
-        if (line.unitPriceMxn == null) line,
+        if (line.isMissingPrice) line,
     ]..sort(_compareLines);
     final amounts = [for (final line in known) line.subtotalMxn!.toDouble()];
     final colors = [
@@ -222,7 +254,7 @@ final class _PurchaseBreakdownChartState extends State<PurchaseBreakdownChart> {
               semanticsLabel:
                   '${_nameFor(known[index])}, '
                   '${moneyLabel(known[index].subtotalMxn!)}, '
-                  '${_quantityFor(known[index])}. '
+                  '${_lineDetailFor(known[index])}. '
                   'Toca para ver el detalle.',
               onTap: () => setState(
                 () => _selectedIngredientId = known[index].ingredientId,
@@ -233,10 +265,9 @@ final class _PurchaseBreakdownChartState extends State<PurchaseBreakdownChart> {
             validSelected == null
                 ? 'Toca un segmento o un ingrediente para ver su detalle.'
                 : '${_nameFor(known[validSelected])}: '
-                      '${_quantityFor(known[validSelected])} · '
+                      '${_lineDetailFor(known[validSelected])} · '
                       '${moneyLabel(known[validSelected].subtotalMxn!)} · '
-                      '${moneyLabel(known[validSelected].unitPriceMxn!)} por '
-                      '${unitPriceLabel(known[validSelected].unit)}',
+                      '${_priceDetailFor(known[validSelected])}',
             key: const ValueKey('purchase_detail'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -277,6 +308,11 @@ final class _PurchaseBreakdownChartState extends State<PurchaseBreakdownChart> {
                           _quantityFor(line),
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
+                        if (line.usesPackage)
+                          Text(
+                            _packageSummaryFor(line),
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                       ],
                     ),
                   ),

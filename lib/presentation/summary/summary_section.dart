@@ -128,8 +128,9 @@ final class SummarySection extends ConsumerWidget {
           key: const ValueKey('summary_purchases_card'),
           title: 'Compras y presupuesto',
           subtitle:
-              'Montos en MXN. Los ingredientes sin precio se muestran aparte '
-              'y no se suman; no se mezclan unidades.',
+              'Costo real de compra en MXN según tu presentación elegida. '
+              'Los ingredientes sin precio se muestran aparte y no se suman; '
+              'no se mezclan unidades.',
           children: [
             PurchaseBreakdownChart(
               ingredients: ingredients,

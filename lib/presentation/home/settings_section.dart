@@ -42,13 +42,14 @@ final class SettingsSection extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         const Text(
-          'Marcas y precios MXN',
+          'Presentaciones, marcas y precios MXN',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 4),
         const Text(
-          'Precio editable por unidad canónica (g, ml o pieza). '
-          'Si falta algún precio, el total será parcial.',
+          'Elige venta exacta por unidad canónica o paquete cerrado con '
+          'cantidad y precio MXN explícitos. No se inventan formatos ni '
+          'precios; si falta algún precio, el total será parcial.',
         ),
         const SizedBox(height: 4),
         for (final ingredient in sorted)
@@ -56,16 +57,23 @@ final class SettingsSection extends ConsumerWidget {
             key: ValueKey('price_tile_${ingredient.id}'),
             contentPadding: EdgeInsets.zero,
             title: Text(ingredient.name),
-            subtitle: Text(_priceSummary(ingredient, snapshot.prices)),
+            subtitle: Text(
+              _priceSummary(
+                ingredient,
+                snapshot.prices,
+                snapshot.presentations,
+              ),
+            ),
             trailing: IconButton(
               key: ValueKey('edit_price_${ingredient.id}'),
-              tooltip: 'Editar precio',
+              tooltip: 'Editar presentación y precio',
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => _editPrice(
                 context,
                 ref,
                 ingredient,
                 snapshot.prices[ingredient.id],
+                snapshot.presentations[ingredient.id],
               ),
             ),
           ),
@@ -76,13 +84,28 @@ final class SettingsSection extends ConsumerWidget {
   String _priceSummary(
     Ingredient ingredient,
     Map<String, IngredientPrice> prices,
+    Map<String, PurchasePresentation> presentations,
   ) {
+    final presentation = presentations[ingredient.id];
+    if (presentation != null && presentation.isPackage) {
+      final packageLabel = unitAmountLabel(
+        presentation.packageAmount!,
+        ingredient.canonicalUnit,
+      );
+      final packagePrice = presentation.packagePriceMxn;
+      if (packagePrice == null) {
+        return 'Paquete de $packageLabel · Sin precio';
+      }
+      return 'Paquete de $packageLabel · ${moneyLabel(packagePrice)} '
+          'por paquete';
+    }
+    final exactPrefix = presentation == null ? '' : 'Venta exacta · ';
     final price = prices[ingredient.id];
     if (price == null) {
-      return 'Sin precio';
+      return '${exactPrefix}Sin precio';
     }
-    return '${price.brand} · ${moneyLabel(price.unitPriceMxn)} por '
-        '${unitPriceLabel(ingredient.canonicalUnit)}';
+    return '$exactPrefix${price.brand} · ${moneyLabel(price.unitPriceMxn)} '
+        'por ${unitPriceLabel(ingredient.canonicalUnit)}';
   }
 
   Future<void> _editBudget(
@@ -105,19 +128,31 @@ final class SettingsSection extends ConsumerWidget {
     WidgetRef ref,
     Ingredient ingredient,
     IngredientPrice? current,
+    PurchasePresentation? currentPresentation,
   ) async {
-    final result = await showDialog<({IngredientPrice? price})>(
-      context: context,
-      builder: (context) =>
-          _PriceDialog(ingredient: ingredient, current: current),
-    );
+    final result =
+        await showDialog<
+          ({
+            PurchasePresentation presentation,
+            IngredientPrice? price,
+            bool deletePrice,
+          })
+        >(
+          context: context,
+          builder: (context) => _PriceDialog(
+            ingredient: ingredient,
+            current: current,
+            presentation: currentPresentation,
+          ),
+        );
     if (result == null) {
       return;
     }
     final notifier = ref.read(userDataProvider.notifier);
-    if (result.price == null) {
+    await notifier.savePurchasePresentation(result.presentation);
+    if (result.deletePrice) {
       await notifier.deletePrice(ingredient.id);
-    } else {
+    } else if (result.price != null) {
       await notifier.savePrice(result.price!);
     }
   }
@@ -192,10 +227,15 @@ final class _BudgetDialogState extends State<_BudgetDialog> {
 }
 
 final class _PriceDialog extends StatefulWidget {
-  const _PriceDialog({required this.ingredient, required this.current});
+  const _PriceDialog({
+    required this.ingredient,
+    required this.current,
+    this.presentation,
+  });
 
   final Ingredient ingredient;
   final IngredientPrice? current;
+  final PurchasePresentation? presentation;
 
   @override
   State<_PriceDialog> createState() => _PriceDialogState();
@@ -206,30 +246,105 @@ final class _PriceDialogState extends State<_PriceDialog> {
   late final _price = TextEditingController(
     text: widget.current?.unitPriceMxn.toString() ?? '',
   );
+  late final _packageAmount = TextEditingController(
+    text: widget.presentation?.packageAmount?.toString() ?? '',
+  );
+  late final _packagePrice = TextEditingController(
+    text: widget.presentation?.packagePriceMxn?.toString() ?? '',
+  );
+  late PurchaseSaleMode _mode;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _mode = widget.presentation?.mode ?? PurchaseSaleMode.exact;
+  }
 
   @override
   void dispose() {
     _brand.dispose();
     _price.dispose();
+    _packageAmount.dispose();
+    _packagePrice.dispose();
     super.dispose();
   }
 
   void _save() {
     try {
-      final price = IngredientPrice(
+      if (_mode == PurchaseSaleMode.exact) {
+        final presentation = PurchasePresentation(
+          ingredientId: widget.ingredient.id,
+          mode: PurchaseSaleMode.exact,
+        );
+        final brand = _brand.text.trim();
+        final priceText = _price.text.trim();
+        if (brand.isEmpty && priceText.isEmpty) {
+          Navigator.pop(context, (
+            presentation: presentation,
+            price: null,
+            deletePrice: widget.current != null,
+          ));
+          return;
+        }
+        if (brand.isEmpty) {
+          setState(() => _error = 'Escribe la marca.');
+          return;
+        }
+        if (priceText.isEmpty) {
+          setState(() => _error = 'Escribe un precio válido en MXN.');
+          return;
+        }
+        final price = IngredientPrice(
+          ingredientId: widget.ingredient.id,
+          brand: brand,
+          unitPriceMxn: Decimal.parse(priceText),
+        );
+        Navigator.pop(context, (
+          presentation: presentation,
+          price: price,
+          deletePrice: false,
+        ));
+        return;
+      }
+      final amount = Decimal.parse(_packageAmount.text.trim());
+      if (!amount.isPositive) {
+        setState(() => _error = 'La cantidad del paquete debe ser mayor a 0.');
+        return;
+      }
+      Decimal? packagePrice;
+      final priceText = _packagePrice.text.trim();
+      if (priceText.isNotEmpty) {
+        packagePrice = Decimal.parse(priceText);
+        if (!packagePrice.isPositive) {
+          setState(() => _error = 'El precio del paquete debe ser mayor a 0.');
+          return;
+        }
+      }
+      final presentation = PurchasePresentation(
         ingredientId: widget.ingredient.id,
-        brand: _brand.text.trim(),
-        unitPriceMxn: Decimal.parse(_price.text.trim()),
+        mode: PurchaseSaleMode.package,
+        packageAmount: amount,
+        packagePriceMxn: packagePrice,
       );
-      Navigator.pop(context, (price: price));
+      Navigator.pop(context, (
+        presentation: presentation,
+        price: null,
+        deletePrice: false,
+      ));
     } on FormatException {
-      setState(() => _error = 'Escribe un precio válido en MXN.');
+      setState(() {
+        _error = _mode == PurchaseSaleMode.exact
+            ? 'Escribe un precio válido en MXN.'
+            : 'Escribe cantidad y precio válidos.';
+      });
     } on ArgumentError catch (error) {
       setState(() {
-        _error = error.name == 'brand'
-            ? 'Escribe la marca.'
-            : 'El precio debe ser mayor que cero.';
+        _error = switch (error.name) {
+          'brand' => 'Escribe la marca.',
+          'package_amount' => 'La cantidad del paquete debe ser mayor a 0.',
+          _ => 'Los precios deben ser mayores que cero.',
+        };
       });
     }
   }
@@ -238,41 +353,97 @@ final class _PriceDialogState extends State<_PriceDialog> {
   Widget build(BuildContext context) {
     final unit = unitPriceLabel(widget.ingredient.canonicalUnit);
     return AlertDialog(
-      title: Text('Precio de ${widget.ingredient.name}'),
+      scrollable: true,
+      title: Text('Presentación de ${widget.ingredient.name}'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TextField(
-            key: const ValueKey('brand_field'),
-            controller: _brand,
-            autofocus: true,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Marca'),
+          SegmentedButton<PurchaseSaleMode>(
+            key: const ValueKey('sale_mode_selector'),
+            showSelectedIcon: false,
+            style: const ButtonStyle(visualDensity: VisualDensity.compact),
+            segments: const [
+              ButtonSegment(
+                value: PurchaseSaleMode.exact,
+                label: Text('Venta exacta'),
+              ),
+              ButtonSegment(
+                value: PurchaseSaleMode.package,
+                label: Text('Paquete cerrado'),
+              ),
+            ],
+            selected: {_mode},
+            onSelectionChanged: (selection) {
+              setState(() {
+                _mode = selection.first;
+                _error = null;
+              });
+            },
           ),
-          const SizedBox(height: 8),
-          TextField(
-            key: const ValueKey('price_field'),
-            controller: _price,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: 'Precio MXN por $unit',
-              errorText: _error,
+          const SizedBox(height: 12),
+          if (_mode == PurchaseSaleMode.exact) ...[
+            TextField(
+              key: const ValueKey('brand_field'),
+              controller: _brand,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(labelText: 'Marca'),
             ),
-          ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey('price_field'),
+              controller: _price,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText: 'Precio MXN por $unit',
+                helperText:
+                    'Dato introducido por ti. Déjalo vacío con la marca para '
+                    'quitar el precio.',
+              ),
+            ),
+          ] else ...[
+            TextField(
+              key: const ValueKey('package_amount_field'),
+              controller: _packageAmount,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText: 'Cantidad canónica por paquete ($unit)',
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey('package_price_field'),
+              controller: _packagePrice,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Precio MXN por paquete',
+                helperText:
+                    'Opcional: sin precio el total será parcial. El excedente '
+                    'entra al inventario al registrar la compra.',
+              ),
+            ),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
         ],
       ),
       actions: [
-        if (widget.current != null)
-          TextButton(
-            key: const ValueKey('remove_price'),
-            onPressed: () => Navigator.pop(context, (price: null)),
-            child: const Text('Quitar precio'),
-          ),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),
         ),
-        FilledButton(onPressed: _save, child: const Text('Guardar precio')),
+        FilledButton(onPressed: _save, child: const Text('Guardar')),
       ],
     );
   }
