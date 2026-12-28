@@ -1,16 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
+import '../../data/catalog/bundled_catalog.dart';
 import '../../data/catalog/seed_catalog.dart';
 import '../../domain/domain.dart';
 import '../../domain/shopping.dart';
 
-Future<SeedCatalog> loadCatalog() async => SeedCatalog.fromJsonStrings(
-  ingredientsSource: await rootBundle.loadString(
-    'assets/data/ingredients.json',
-  ),
-  recipesSource: await rootBundle.loadString('assets/data/recipes.json'),
-);
+export '../../data/catalog/bundled_catalog.dart' show loadCatalog;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.loader = loadCatalog});
