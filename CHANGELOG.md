@@ -3,6 +3,51 @@
 Todos los cambios relevantes de Despensa Semanal se documentan aquí.
 El formato se basa en Keep a Changelog y las versiones usan `versión+compilación`.
 
+## [0.3.0+4] - 2026-12-28
+
+### Añadido
+
+- Catálogo app v2 reproducible a partir de la guía mexicana de alimentación
+  como referencia documental: 136 ingredientes (14 originales aprobados sin
+  cambios + 122 ampliados) y 36 recetas operativas (5 aprobadas originales +
+  31 pendientes de revisión culinaria).
+- Índice documental de 306 fichas (88 platillos, 185 ingredientes, 21
+  preparaciones y 12 bebidas) con cantidades originales, páginas físicas e
+  impresas, ambigüedades y motivos concretos de pendientes; sin inventar
+  cantidades, conversiones ni rendimientos.
+- Herramientas reproducibles en `tool/catalog`: extracción del inventario desde
+  el PDF de la cartera, validación, pruebas y generador determinista de los
+  assets (`build_app_catalog.py --check`).
+- Persistencia del índice documental y del catálogo empaquetado en SQLite con
+  esquema v7; la migración v6→v7 es idempotente y conserva plan, inventario,
+  precios, lotes, variantes y preferencias personales.
+- Interfaz Cartera integrada en Recetas, operativa sin conexión: búsqueda sin
+  acentos y por alias, filtros por tipo de ficha y por disponibilidad
+  (calculable o pendiente), ficha con cantidades originales, estados
+  documentales, páginas y motivos legibles; las recetas operativas pueden
+  abrirse o añadirse al plan sin duplicar. La búsqueda principal de recetas
+  también pliega acentos y alias de ingredientes.
+- Pruebas de migración v5/v6→v7, arranque offline con las 306 fichas, API de
+  filtros/búsqueda/enlaces de app y flujos de interfaz de Cartera con SQLite.
+
+### Cambiado
+
+- Versión de aplicación actualizada a `0.3.0+4`.
+- De 88 platillos, 32 son planificables y generan las 36 recetas operativas;
+  los 56 restantes son solo documentales y conservan su motivo pendiente: «al
+  gusto», fracción no representable exactamente, unidad incompatible, mezcla de
+  unidades o cantidad faltante.
+- Etiquetas de porciones y conteos en singular y plural.
+
+### Verificación
+
+- `flutter analyze` sin incidencias y `flutter test` con 132 pruebas aprobadas.
+- Controles de `tool/catalog` con el PDF de la cartera: 14 pruebas aprobadas y
+  `build_app_catalog.py --check` sin diferencias.
+- APK release `0.3.0+4` compilado y verificado: firma de depuración (esquema
+  v2), manifiesto sin permiso `INTERNET`, assets JSON v2 empaquetados y
+  `libsqlite3.so` en `arm64-v8a`, `armeabi-v7a` y `x86_64`.
+
 ## [0.2.1+3]
 
 ### Añadido

@@ -1,7 +1,7 @@
 name: despensa_semanal
 description: "Planificación de recetas, porciones y compras."
 publish_to: 'none'
-version: 0.2.1+3
+version: 0.3.0+4
 
 workspace:
   - packages/optimizer
