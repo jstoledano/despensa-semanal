@@ -205,6 +205,126 @@ final class UserDataRepository implements UserDataStore {
     );
   }
 
+  @override
+  Future<List<RecipeVariant>> readVariants() async {
+    final variantRows = await _database.select(
+      'SELECT id, base_recipe_id, name FROM recipe_variants '
+      'ORDER BY position, id',
+    );
+    if (variantRows.isEmpty) {
+      return const [];
+    }
+    final replacementRows = await _database.select(
+      'SELECT variant_id, source_ingredient_id, target_ingredient_id, '
+      'quantity, unit FROM recipe_variant_replacements '
+      'ORDER BY variant_id, position',
+    );
+    final replacementsByVariant = <String, List<RecipeReplacement>>{};
+    for (final row in replacementRows) {
+      final variantId = _readString(
+        row['variant_id'],
+        'recipe_variant_replacements.variant_id',
+      );
+      replacementsByVariant
+          .putIfAbsent(variantId, () => [])
+          .add(_replacementFromRow(row));
+    }
+    final variants = <RecipeVariant>[];
+    for (final row in variantRows) {
+      final id = _readString(row['id'], 'recipe_variants.id');
+      try {
+        variants.add(
+          RecipeVariant(
+            id: id,
+            baseRecipeId: _readString(
+              row['base_recipe_id'],
+              'recipe_variants.base_recipe_id',
+            ),
+            name: _readString(row['name'], 'recipe_variants.name'),
+            replacements: replacementsByVariant[id] ?? const [],
+          ),
+        );
+      } on ArgumentError catch (error) {
+        throw FormatException('Invalid stored variant "$id": ${error.message}');
+      }
+    }
+    return variants;
+  }
+
+  @override
+  Future<void> saveVariant(RecipeVariant variant) {
+    return _database.transaction((executor) async {
+      final existing = await executor.runSelect(
+        'SELECT position FROM recipe_variants WHERE id = ?',
+        [variant.id],
+      );
+      if (existing.isEmpty) {
+        final positionRows = await executor.runSelect(
+          'SELECT COALESCE(MAX(position), -1) + 1 AS next_position '
+          'FROM recipe_variants',
+          const [],
+        );
+        await executor.runCustom(
+          'INSERT INTO recipe_variants (id, base_recipe_id, name, position) '
+          'VALUES (?, ?, ?, ?)',
+          [
+            variant.id,
+            variant.baseRecipeId,
+            variant.name,
+            _readInt(
+              positionRows.single['next_position'],
+              'recipe_variants.position',
+            ),
+          ],
+        );
+      } else {
+        final position = _readInt(
+          existing.single['position'],
+          'recipe_variants.position',
+        );
+        await executor.runCustom(
+          'DELETE FROM recipe_variant_replacements WHERE variant_id = ?',
+          [variant.id],
+        );
+        await executor.runCustom(
+          'UPDATE recipe_variants SET base_recipe_id = ?, name = ?, '
+          'position = ? WHERE id = ?',
+          [variant.baseRecipeId, variant.name, position, variant.id],
+        );
+      }
+      for (var index = 0; index < variant.replacements.length; index++) {
+        final replacement = variant.replacements[index];
+        await executor.runCustom(
+          'INSERT INTO recipe_variant_replacements '
+          '(variant_id, source_ingredient_id, target_ingredient_id, '
+          'quantity, unit, position) VALUES (?, ?, ?, ?, ?, ?)',
+          [
+            variant.id,
+            replacement.sourceIngredientId,
+            replacement.targetIngredientId,
+            replacement.quantity.amount.toJson(),
+            replacement.quantity.unit.code,
+            index,
+          ],
+        );
+      }
+    });
+  }
+
+  @override
+  Future<void> deleteVariant(String variantId) {
+    validateStableId(variantId, field: 'variant_id');
+    return _database.transaction((executor) async {
+      await executor.runCustom(
+        'DELETE FROM recipe_variant_replacements WHERE variant_id = ?',
+        [variantId],
+      );
+      await executor.runCustom('DELETE FROM recipe_variants WHERE id = ?', [
+        variantId,
+      ]);
+    });
+  }
+
   Future<Decimal> _balanceFor(
     QueryExecutor executor,
     String ingredientId,
@@ -246,6 +366,32 @@ InventoryMovement _movementFromRow(Map<String, Object?> row) {
     throw FormatException('Invalid stored movement: ${error.message}');
   } on ArgumentError catch (error) {
     throw FormatException('Invalid stored movement: ${error.message}');
+  }
+}
+
+RecipeReplacement _replacementFromRow(Map<String, Object?> row) {
+  try {
+    return RecipeReplacement(
+      sourceIngredientId: _readString(
+        row['source_ingredient_id'],
+        'recipe_variant_replacements.source_ingredient_id',
+      ),
+      targetIngredientId: _readString(
+        row['target_ingredient_id'],
+        'recipe_variant_replacements.target_ingredient_id',
+      ),
+      quantity: Quantity(
+        amount: _parseDecimal(
+          row['quantity'],
+          'recipe_variant_replacements.quantity',
+        ),
+        unit: CanonicalUnit.fromCode(
+          _readString(row['unit'], 'recipe_variant_replacements.unit'),
+        ),
+      ),
+    );
+  } on ArgumentError catch (error) {
+    throw FormatException('Invalid stored replacement: ${error.message}');
   }
 }
 

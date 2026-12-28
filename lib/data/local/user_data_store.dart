@@ -17,6 +17,9 @@ abstract interface class UserDataStore {
   Future<void> deletePrice(String ingredientId);
   Future<Decimal?> readBudgetMxn();
   Future<void> saveBudgetMxn(Decimal? budgetMxn);
+  Future<List<RecipeVariant>> readVariants();
+  Future<void> saveVariant(RecipeVariant variant);
+  Future<void> deleteVariant(String variantId);
 }
 
 final class InMemoryUserDataStore implements UserDataStore {
@@ -24,6 +27,7 @@ final class InMemoryUserDataStore implements UserDataStore {
   final List<InventoryMovement> _movements = [];
   final Set<String> _marks = {};
   final Map<String, IngredientPrice> _prices = {};
+  final Map<String, RecipeVariant> _variants = {};
   Decimal? _budgetMxn;
   int _nextMovementId = 1;
 
@@ -125,5 +129,19 @@ final class InMemoryUserDataStore implements UserDataStore {
       );
     }
     _budgetMxn = budgetMxn;
+  }
+
+  @override
+  Future<List<RecipeVariant>> readVariants() async =>
+      List.unmodifiable(_variants.values);
+
+  @override
+  Future<void> saveVariant(RecipeVariant variant) async {
+    _variants[variant.id] = variant;
+  }
+
+  @override
+  Future<void> deleteVariant(String variantId) async {
+    _variants.remove(variantId);
   }
 }

@@ -161,6 +161,8 @@ void main() {
       await legacy.execute('DROP TABLE prepared_batches');
       await legacy.execute('DROP TABLE batch_movements');
       await legacy.execute('DROP TABLE meal_assignments');
+      await legacy.execute('DROP TABLE recipe_variant_replacements');
+      await legacy.execute('DROP TABLE recipe_variants');
       await legacy.execute('PRAGMA user_version = 1');
       await legacy.close();
 

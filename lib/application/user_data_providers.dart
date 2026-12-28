@@ -30,18 +30,21 @@ final class UserDataSnapshot {
     required Iterable<IngredientPrice> prices,
     required Set<String> markedIngredients,
     required this.budgetMxn,
+    required Iterable<RecipeVariant> variants,
   }) : planBatches = Map.unmodifiable(planBatches),
        movements = List.unmodifiable(movements),
        prices = Map.unmodifiable({
          for (final price in prices) price.ingredientId: price,
        }),
-       markedIngredients = Set.unmodifiable(markedIngredients);
+       markedIngredients = Set.unmodifiable(markedIngredients),
+       variants = List.unmodifiable(variants);
 
   final Map<String, int> planBatches;
   final List<InventoryMovement> movements;
   final Map<String, IngredientPrice> prices;
   final Set<String> markedIngredients;
   final Decimal? budgetMxn;
+  final List<RecipeVariant> variants;
 
   UserDataSnapshot copyWith({
     Map<String, int>? planBatches,
@@ -50,6 +53,7 @@ final class UserDataSnapshot {
     Set<String>? markedIngredients,
     Decimal? budgetMxn,
     bool clearBudget = false,
+    Iterable<RecipeVariant>? variants,
   }) {
     return UserDataSnapshot(
       planBatches: planBatches ?? this.planBatches,
@@ -57,6 +61,7 @@ final class UserDataSnapshot {
       prices: (prices ?? this.prices).values,
       markedIngredients: markedIngredients ?? this.markedIngredients,
       budgetMxn: clearBudget ? null : budgetMxn ?? this.budgetMxn,
+      variants: variants ?? this.variants,
     );
   }
 }
@@ -77,12 +82,14 @@ final class UserDataNotifier extends AsyncNotifier<UserDataSnapshot> {
     final prices = await store.readPrices();
     final marks = await store.readShoppingMarks();
     final budget = await store.readBudgetMxn();
+    final variants = await store.readVariants();
     return UserDataSnapshot(
       planBatches: {for (final item in plan) item.recipeId: item.batches},
       movements: movements,
       prices: prices,
       markedIngredients: marks,
       budgetMxn: budget,
+      variants: variants,
     );
   }
 
@@ -176,6 +183,64 @@ final class UserDataNotifier extends AsyncNotifier<UserDataSnapshot> {
       current.copyWith(budgetMxn: budgetMxn, clearBudget: budgetMxn == null),
     );
   }
+
+  Future<RecipeVariant> createVariant({
+    required String baseRecipeId,
+    required String name,
+    required Iterable<RecipeReplacement> replacements,
+  }) async {
+    final current = state.requireValue;
+    final variant = RecipeVariant(
+      id: _nextVariantId(baseRecipeId, current.variants),
+      baseRecipeId: baseRecipeId,
+      name: name.trim(),
+      replacements: replacements,
+    );
+    await ref.read(userDataStoreProvider).saveVariant(variant);
+    state = AsyncData(
+      current.copyWith(variants: [...current.variants, variant]),
+    );
+    return variant;
+  }
+
+  Future<void> deleteVariant(String variantId) async {
+    final current = state.requireValue;
+    final store = ref.read(userDataStoreProvider);
+    await store.deleteVariant(variantId);
+    final nextPlan = Map<String, int>.from(current.planBatches)
+      ..remove(variantId);
+    if (current.planBatches.containsKey(variantId)) {
+      await store.replacePlan([
+        for (final entry in nextPlan.entries)
+          RecipePlanItem(recipeId: entry.key, batches: entry.value),
+      ]);
+    }
+    state = AsyncData(
+      current.copyWith(
+        variants: [
+          for (final variant in current.variants)
+            if (variant.id != variantId) variant,
+        ],
+        planBatches: nextPlan,
+      ),
+    );
+  }
+}
+
+String _nextVariantId(String baseRecipeId, Iterable<RecipeVariant> variants) {
+  final prefix = 'variant_${baseRecipeId}_';
+  var maxSuffix = 0;
+  for (final variant in variants) {
+    if (!variant.id.startsWith(prefix)) {
+      continue;
+    }
+    final suffix = variant.id.substring(prefix.length);
+    final value = int.tryParse(suffix);
+    if (value != null && value > maxSuffix) {
+      maxSuffix = value;
+    }
+  }
+  return '$prefix${maxSuffix + 1}';
 }
 
 final preparationStoreProvider = Provider<PreparationStore>((ref) {
