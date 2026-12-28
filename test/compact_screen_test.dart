@@ -69,7 +69,7 @@ void main() {
           ),
         );
       }
-      final recipe = catalog!.recipes.firstWhere(
+      final recipe = catalog.recipes.firstWhere(
         (item) => item.id == 'mexican_eggs',
       );
       await preparationStore.cookFromPlan(
