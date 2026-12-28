@@ -171,13 +171,22 @@ void main() {
       findsOneWidget,
     );
 
-    await _reveal(
-      tester,
-      find.byKey(const ValueKey('recipe_suggestion_tuna_salad')),
+    final tunaSuggestion = find.byKey(
+      const ValueKey('recipe_suggestion_tuna_salad'),
     );
-    expect(find.text('Con existencias: Lechuga (720 ml).'), findsOneWidget);
+    await _reveal(tester, tunaSuggestion);
     expect(
-      find.text('Faltan: Atún (30 g), Aceite de oliva (5 ml).'),
+      find.descendant(
+        of: tunaSuggestion,
+        matching: find.text('Con existencias: Lechuga (720 ml).'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: tunaSuggestion,
+        matching: find.text('Faltan: Atún (30 g), Aceite de oliva (5 ml).'),
+      ),
       findsOneWidget,
     );
     await _reveal(tester, find.byKey(const ValueKey('leftover_suggestion_1')));

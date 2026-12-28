@@ -58,70 +58,95 @@ Future<InMemoryUserDataStore> _storeWithPlan(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('muestra propuesta con antes/después y aplica solo al confirmar', (
-    tester,
-  ) async {
-    _usePhoneViewport(tester);
-    final catalog = await tester.runAsync(loadCatalog);
-    final store = await _storeWithPlan(tester);
+  testWidgets(
+    'muestra propuesta con antes/después y aplica solo al confirmar',
+    (tester) async {
+      _usePhoneViewport(tester);
+      final catalog = await tester.runAsync(loadCatalog);
+      final store = await _storeWithPlan(tester);
 
-    await tester.pumpWidget(
-      DespensaSemanalApp(loader: () async => catalog!, store: store),
-    );
-    await tester.pumpAndSettle();
-    final planBefore = await tester.runAsync(store.readPlan);
+      await tester.pumpWidget(
+        DespensaSemanalApp(loader: () async => catalog!, store: store),
+      );
+      await tester.pumpAndSettle();
+      final planBefore = await tester.runAsync(store.readPlan);
 
-    await _tap(tester, find.text('Resumen'));
-    final section = find.byKey(const ValueKey('optimizer_section'));
-    await _reveal(tester, section);
-    expect(find.text('Optimizador offline'), findsOneWidget);
-    expect(find.byKey(const ValueKey('optimizer_current_metrics')), findsOneWidget);
-    final proposalKey = const ValueKey(
-      'optimizer_proposal_replace:tuna_salad:mexican_eggs',
-    );
-    await _reveal(tester, find.byKey(proposalKey));
-    expect(
-      find.text(
-        'Sustituye 1 lote de Ensalada de atún por 1 lote de Huevos a la '
-        'mexicana',
-      ),
-      findsOneWidget,
-    );
-    expect(find.textContaining('Antes: Costo'), findsOneWidget);
-    expect(find.textContaining('Después: Costo'), findsOneWidget);
-    expect(find.textContaining('Mejora: Gasto estimado'), findsOneWidget);
-    expect(await tester.runAsync(store.readPlan), planBefore);
-
-    await _tap(
-      tester,
-      find.byKey(
-        const ValueKey(
-          'optimizer_accept_replace:tuna_salad:mexican_eggs',
+      await _tap(tester, find.text('Resumen'));
+      final section = find.byKey(const ValueKey('optimizer_section'));
+      await _reveal(tester, section);
+      expect(find.text('Optimizador offline'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('optimizer_current_metrics')),
+        findsOneWidget,
+      );
+      final proposalKey = const ValueKey(
+        'optimizer_proposal_replace:tuna_salad:mexican_eggs',
+      );
+      await _reveal(tester, find.byKey(proposalKey));
+      final proposal = find.byKey(proposalKey);
+      expect(
+        find.descendant(
+          of: proposal,
+          matching: find.text(
+            'Sustituye 1 lote de Ensalada de atún por 1 lote de Huevos a la '
+            'mexicana',
+          ),
         ),
-      ),
-    );
-    expect(find.byKey(const ValueKey('optimizer_confirm_dialog')), findsOneWidget);
-    expect(await tester.runAsync(store.readPlan), planBefore);
-    await tester.tap(find.byKey(const ValueKey('optimizer_cancel_apply')));
-    await tester.pumpAndSettle();
-    expect(await tester.runAsync(store.readPlan), planBefore);
-
-    await _tap(
-      tester,
-      find.byKey(
-        const ValueKey(
-          'optimizer_accept_replace:tuna_salad:mexican_eggs',
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: proposal,
+          matching: find.textContaining('Antes: Costo'),
         ),
-      ),
-    );
-    await tester.tap(find.byKey(const ValueKey('optimizer_confirm_apply')));
-    await tester.pumpAndSettle();
-    expect(await tester.runAsync(store.readPlan), [
-      RecipePlanItem(recipeId: 'mexican_eggs', batches: 1),
-    ]);
-    expect(find.text('Cambio aplicado al plan.'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: proposal,
+          matching: find.textContaining('Después: Costo'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: proposal,
+          matching: find.textContaining('Mejora: Gasto estimado'),
+        ),
+        findsOneWidget,
+      );
+      expect(await tester.runAsync(store.readPlan), planBefore);
+
+      await _tap(
+        tester,
+        find.byKey(
+          const ValueKey('optimizer_accept_replace:tuna_salad:mexican_eggs'),
+        ),
+      );
+      expect(
+        find.byKey(const ValueKey('optimizer_confirm_dialog')),
+        findsOneWidget,
+      );
+      expect(await tester.runAsync(store.readPlan), planBefore);
+      await tester.tap(find.byKey(const ValueKey('optimizer_cancel_apply')));
+      await tester.pumpAndSettle();
+      expect(await tester.runAsync(store.readPlan), planBefore);
+
+      await _tap(
+        tester,
+        find.byKey(
+          const ValueKey('optimizer_accept_replace:tuna_salad:mexican_eggs'),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('optimizer_confirm_apply')));
+      await tester.pumpAndSettle();
+      expect(await tester.runAsync(store.readPlan), [
+        RecipePlanItem(recipeId: 'mexican_eggs', batches: 1),
+      ]);
+      expect(find.text('Cambio aplicado al plan.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('descartar una propuesta no modifica el plan', (tester) async {
     _usePhoneViewport(tester);
@@ -137,16 +162,12 @@ void main() {
     await _tap(
       tester,
       find.byKey(
-        const ValueKey(
-          'optimizer_discard_replace:tuna_salad:mexican_eggs',
-        ),
+        const ValueKey('optimizer_discard_replace:tuna_salad:mexican_eggs'),
       ),
     );
     expect(
       find.byKey(
-        const ValueKey(
-          'optimizer_proposal_replace:tuna_salad:mexican_eggs',
-        ),
+        const ValueKey('optimizer_proposal_replace:tuna_salad:mexican_eggs'),
       ),
       findsNothing,
     );

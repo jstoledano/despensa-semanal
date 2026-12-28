@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "ingredients": [
+    {
+      "id": "chicken",
+      "name": "Pollo",
+      "category": "poultry",
+      "canonical_unit": "g"
+    },
+    {
+      "id": "corn_tortilla",
+      "name": "Tortilla de maíz",
+      "category": "cereal",
+      "canonical_unit": "piece"
+    },
+    {
+      "id": "egg",
+      "name": "Huevo",
+      "category": "egg",
+      "canonical_unit": "piece"
+    },
+    {
+      "id": "egg_whites",
+      "name": "Claras de huevo",
+      "category": "egg",
+      "canonical_unit": "piece"
+    },
+    {
+      "id": "lettuce",
+      "name": "Lechuga",
+      "category": "vegetable",
+      "canonical_unit": "ml"
+    },
+    {
+      "id": "mushrooms",
+      "name": "Champiñones",
+      "category": "vegetable",
+      "canonical_unit": "ml"
+    },
+    {
+      "id": "oil",
+      "name": "Aceite",
+      "category": "fat",
+      "canonical_unit": "ml"
+    },
+    {
+      "id": "olive_oil",
+      "name": "Aceite de oliva",
+      "category": "fat",
+      "canonical_unit": "ml"
+    },
+    {
+      "id": "panela_cheese",
+      "name": "Queso panela",
+      "category": "dairy",
+      "canonical_unit": "g"
+    },
+    {
+      "id": "purslane",
+      "name": "Verdolagas",
+      "category": "vegetable",
+      "canonical_unit": "ml"
+    },
+    {
+      "id": "red_rice",
+      "name": "Arroz rojo",
+      "category": "cereal",
+      "canonical_unit": "ml"
+    },
+    {
+      "id": "tomato",
+      "name": "Jitomate",
+      "category": "vegetable",
+      "canonical_unit": "piece"
+    },
+    {
+      "id": "tuna",
+      "name": "Atún",
+      "category": "seafood",
+      "canonical_unit": "g"
+    },
+    {
+      "id": "zucchini_blossom",
+      "name": "Flor de calabaza",
+      "category": "vegetable",
+      "canonical_unit": "ml"
+    }
+  ]
+}

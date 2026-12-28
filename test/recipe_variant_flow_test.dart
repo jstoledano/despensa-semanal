@@ -58,6 +58,12 @@ void main() {
         'Huevos con claras',
       );
       await tap(find.byKey(const ValueKey('variant_target_egg')));
+      await tester.scrollUntilVisible(
+        find.text('Claras de huevo (piezas)'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Claras de huevo (piezas)').last);
       await tester.pumpAndSettle();
 

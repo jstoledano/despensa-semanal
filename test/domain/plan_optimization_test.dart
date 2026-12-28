@@ -7,8 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 SeedCatalog _catalog() {
   return SeedCatalog.fromJsonStrings(
-    ingredientsSource: File('assets/data/ingredients.json').readAsStringSync(),
-    recipesSource: File('assets/data/recipes.json').readAsStringSync(),
+    ingredientsSource: File('test/fixtures/catalog_v1/ingredients.json')
+        .readAsStringSync(),
+    recipesSource: File('test/fixtures/catalog_v1/recipes.json')
+        .readAsStringSync(),
   );
 }
 
@@ -32,39 +34,45 @@ void main() {
     ingredients = {for (final item in catalog.ingredients) item.id: item};
   });
 
-  test('propone una alternativa más barata con precio completo y es determinista', () {
-    final prices = _prices({
-      'tuna': '1',
-      'lettuce': '0.01',
-      'olive_oil': '0.1',
-      'egg': '2',
-      'tomato': '1',
-      'oil': '0.1',
-    });
-    OptimizationResult run() => optimizeOfflinePlan(
-      recipes: recipes,
-      ingredients: ingredients,
-      planBatches: const {'tuna_salad': 1},
-      movements: const [],
-      prices: prices,
-      presentations: const {},
-      budgetMxn: null,
-      preferences: UserPreferences(),
-    );
+  test(
+    'propone una alternativa más barata con precio completo y es determinista',
+    () {
+      final prices = _prices({
+        'tuna': '1',
+        'lettuce': '0.01',
+        'olive_oil': '0.1',
+        'egg': '2',
+        'tomato': '1',
+        'oil': '0.1',
+      });
+      OptimizationResult run() => optimizeOfflinePlan(
+        recipes: recipes,
+        ingredients: ingredients,
+        planBatches: const {'tuna_salad': 1},
+        movements: const [],
+        prices: prices,
+        presentations: const {},
+        budgetMxn: null,
+        preferences: UserPreferences(),
+      );
 
-    final first = run();
-    final second = run();
-    expect(first.proposals, isNotEmpty);
-    expect(first.proposals.map((p) => p.id), second.proposals.map((p) => p.id));
-    expect(first.currentMetrics.isCostPartial, isFalse);
-    expect(first.currentMetrics.costMxn, OptimizerDecimal.parse('37.7'));
-    final top = first.proposals.first;
-    expect(top.fromRecipeId, 'tuna_salad');
-    expect(top.toRecipeId, 'mexican_eggs');
-    expect(top.after.costMxn, OptimizerDecimal.parse('5.5'));
-    expect(top.decidingPriority, OptimizationPriority.cost);
-    expect(top.proposedPlan, {'mexican_eggs': 1});
-  });
+      final first = run();
+      final second = run();
+      expect(first.proposals, isNotEmpty);
+      expect(
+        first.proposals.map((p) => p.id),
+        second.proposals.map((p) => p.id),
+      );
+      expect(first.currentMetrics.isCostPartial, isFalse);
+      expect(first.currentMetrics.costMxn, OptimizerDecimal.parse('37.7'));
+      final top = first.proposals.first;
+      expect(top.fromRecipeId, 'tuna_salad');
+      expect(top.toRecipeId, 'mexican_eggs');
+      expect(top.after.costMxn, OptimizerDecimal.parse('5.5'));
+      expect(top.decidingPriority, OptimizationPriority.cost);
+      expect(top.proposedPlan, {'mexican_eggs': 1});
+    },
+  );
 
   test('con precios ausentes marca costo parcial y no inventa comparación', () {
     final movements = [
@@ -108,50 +116,51 @@ void main() {
     expect(proposal.after.inventoryUsedCount, 2);
   });
 
-  test('excluye candidatos con ingredientes vetados y prefiere configurados', () {
-    final vetoed = optimizeOfflinePlan(
-      recipes: recipes,
-      ingredients: ingredients,
-      planBatches: const {'tuna_salad': 1},
-      movements: const [],
-      prices: _prices({
-        'tuna': '1',
-        'lettuce': '0.01',
-        'olive_oil': '0.1',
-        'egg': '2',
-        'tomato': '1',
-        'oil': '0.1',
-      }),
-      presentations: const {},
-      budgetMxn: null,
-      preferences: UserPreferences(
-        vetoedIngredientIds: const ['egg'],
-      ),
-    );
-    expect(
-      vetoed.proposals.map((p) => p.toRecipeId),
-      isNot(contains('mexican_eggs')),
-    );
+  test(
+    'excluye candidatos con ingredientes vetados y prefiere configurados',
+    () {
+      final vetoed = optimizeOfflinePlan(
+        recipes: recipes,
+        ingredients: ingredients,
+        planBatches: const {'tuna_salad': 1},
+        movements: const [],
+        prices: _prices({
+          'tuna': '1',
+          'lettuce': '0.01',
+          'olive_oil': '0.1',
+          'egg': '2',
+          'tomato': '1',
+          'oil': '0.1',
+        }),
+        presentations: const {},
+        budgetMxn: null,
+        preferences: UserPreferences(vetoedIngredientIds: const ['egg']),
+      );
+      expect(
+        vetoed.proposals.map((p) => p.toRecipeId),
+        isNot(contains('mexican_eggs')),
+      );
 
-    final preferred = optimizeOfflinePlan(
-      recipes: recipes,
-      ingredients: ingredients,
-      planBatches: const {'tuna_salad': 1},
-      movements: const [],
-      prices: const {},
-      presentations: const {},
-      budgetMxn: null,
-      preferences: UserPreferences(
-        priorityOrder: const [OptimizationPriority.preferences],
-        preferredIngredientIds: const ['egg'],
-      ),
-    );
-    final proposal = preferred.proposals.firstWhere(
-      (p) => p.toRecipeId == 'mexican_eggs',
-    );
-    expect(proposal.decidingPriority, OptimizationPriority.preferences);
-    expect(proposal.after.preferredIngredientCount, 1);
-  });
+      final preferred = optimizeOfflinePlan(
+        recipes: recipes,
+        ingredients: ingredients,
+        planBatches: const {'tuna_salad': 1},
+        movements: const [],
+        prices: const {},
+        presentations: const {},
+        budgetMxn: null,
+        preferences: UserPreferences(
+          priorityOrder: const [OptimizationPriority.preferences],
+          preferredIngredientIds: const ['egg'],
+        ),
+      );
+      final proposal = preferred.proposals.firstWhere(
+        (p) => p.toRecipeId == 'mexican_eggs',
+      );
+      expect(proposal.decidingPriority, OptimizationPriority.preferences);
+      expect(proposal.after.preferredIngredientCount, 1);
+    },
+  );
 
   test('reutiliza sobrantes preparados como criterio de prioridad', () {
     final result = optimizeOfflinePlan(

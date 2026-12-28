@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "catalog_version": 1,
+  "recipes": [
+    {
+      "id": "chicken_with_purslane",
+      "name": "Pollo con verdolagas",
+      "instructions": "Cocinar el pollo con las verdolagas y el aceite. Servir con el arroz rojo y las tortillas de maíz.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "chicken",
+          "quantity": "60",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "purslane",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "red_rice",
+          "quantity": "60",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_18:pdf_page_19:md_lines_594-603:day_8_lunch:pollo_con_verdolagas"
+    },
+    {
+      "id": "mexican_eggs",
+      "name": "Huevos a la mexicana",
+      "instructions": "Picar el jitomate y cocinarlo en el aceite. Agregar los huevos y mezclar hasta que cuajen.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "egg",
+          "quantity": "2",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "tomato",
+          "quantity": "1",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_12:pdf_page_13:md_lines_374-376:huevos_a_la_mexicana"
+    },
+    {
+      "id": "mushroom_omelette",
+      "name": "Omelette de champiñones",
+      "instructions": "Cocinar los champiñones en el aceite; agregar las claras de huevo y cocinar hasta que cuajen. Servir con las tortillas de maíz.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "egg_whites",
+          "quantity": "4",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "mushrooms",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_25:pdf_page_26:md_lines_890-895:day_22_breakfast:omelette_de_champinones"
+    },
+    {
+      "id": "tuna_salad",
+      "name": "Ensalada de atún",
+      "instructions": "Rebanar la lechuga y mezclarla con el atún listo para consumir y el aceite de oliva.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "tuna",
+          "quantity": "30",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "lettuce",
+          "quantity": "720",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "olive_oil",
+          "quantity": "5",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_13:pdf_page_14:md_lines_406-408:ensalada_de_atun"
+    },
+    {
+      "id": "zucchini_blossom_quesadillas",
+      "name": "Quesadillas con flor de calabaza",
+      "instructions": "Cocinar la flor de calabaza en el aceite. Rellenar las tortillas con la flor y el queso panela y calentar hasta que el relleno esté caliente.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "zucchini_blossom",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "panela_cheese",
+          "quantity": "80",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_16:pdf_page_17:md_lines_485-490:day_3_breakfast:quesadillas_con_flor_de_calabaza"
+    }
+  ]
+}
