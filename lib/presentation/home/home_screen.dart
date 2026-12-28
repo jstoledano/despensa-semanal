@@ -1,43 +1,46 @@
+import 'package:despensa_semanal/application/user_data_providers.dart';
+import 'package:despensa_semanal/data/catalog/bundled_catalog.dart';
+import 'package:despensa_semanal/data/catalog/seed_catalog.dart';
+import 'package:despensa_semanal/data/local/user_data_store.dart';
+import 'package:despensa_semanal/domain/domain.dart';
+import 'package:despensa_semanal/domain/shopping.dart';
+import 'package:despensa_semanal/presentation/formatting.dart';
+import 'package:despensa_semanal/presentation/home/kitchen_section.dart';
+import 'package:despensa_semanal/presentation/home/settings_section.dart';
+import 'package:despensa_semanal/presentation/home/shopping_section.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../../data/catalog/bundled_catalog.dart';
-import '../../data/catalog/seed_catalog.dart';
-import '../../domain/domain.dart';
-import '../../domain/shopping.dart';
 
 export '../../data/catalog/bundled_catalog.dart' show loadCatalog;
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.loader = loadCatalog});
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key, this.loader = loadCatalog, this.store});
+
   final Future<SeedCatalog> Function() loader;
+  final UserDataStore? store;
+
   @override
-  State<HomeScreen> createState() => _HomeState();
+  Widget build(BuildContext context) {
+    return ProviderScope(
+      overrides: [
+        catalogLoaderProvider.overrideWithValue(loader),
+        if (store != null) userDataStoreProvider.overrideWithValue(store!),
+      ],
+      child: const _HomeView(),
+    );
+  }
 }
 
-String? _exactCups(Decimal milliliters) {
-  final text = milliliters.toString();
-  final dot = text.indexOf('.');
-  final fractionDigits = dot == -1 ? 0 : text.length - dot - 1;
-  final digits = fractionDigits == 0 ? text : text.replaceFirst('.', '');
-  final numerator = BigInt.parse(digits);
-  final denominator = BigInt.from(240) * BigInt.from(10).pow(fractionDigits);
-  if (numerator % denominator != BigInt.zero) return null;
-  final cups = numerator ~/ denominator;
-  return cups == BigInt.one ? '1 taza' : '$cups tazas';
+class _HomeView extends ConsumerStatefulWidget {
+  const _HomeView();
+
+  @override
+  ConsumerState<_HomeView> createState() => _HomeViewState();
 }
 
-class _HomeState extends State<HomeScreen> {
-  late Future<SeedCatalog> data = widget.loader();
-  final plan = <Recipe, int>{};
-  final done = <String>{};
+class _HomeViewState extends ConsumerState<_HomeView> {
   int page = 0;
   String query = '';
-  void change(Recipe recipe, int n) {
-    setState(() {
-      plan[recipe] = n;
-      done.removeAll(recipe.ingredients.map((i) => i.ingredientId));
-    });
-  }
 
   void showMeasures(BuildContext context) {
     showDialog<void>(
@@ -75,11 +78,187 @@ class _HomeState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final catalogAsync = ref.watch(catalogProvider);
+    final userDataAsync = ref.watch(userDataProvider);
+    final catalog = catalogAsync.value;
+    final data = userDataAsync.value;
+    String? shoppingProgress;
+    Widget content;
+    if (catalogAsync.hasError) {
+      content = Center(
+        child: TextButton(
+          onPressed: () => ref.invalidate(catalogProvider),
+          child: const Text('No se pudo abrir el catálogo. Reintentar'),
+        ),
+      );
+    } else if (userDataAsync.hasError) {
+      content = Center(
+        child: TextButton(
+          onPressed: () => ref.invalidate(userDataProvider),
+          child: const Text('No se pudieron abrir tus datos. Reintentar'),
+        ),
+      );
+    } else if (catalog == null || data == null) {
+      content = const Center(child: CircularProgressIndicator());
+    } else {
+      final ingredients = {
+        for (final ingredient in catalog.ingredients)
+          ingredient.id: ingredient,
+      };
+      final recipesById = {
+        for (final recipe in catalog.recipes) recipe.id: recipe,
+      };
+      final planByRecipe = <Recipe, int>{};
+      for (final entry in data.planBatches.entries) {
+        final recipe = recipesById[entry.key];
+        if (recipe != null && entry.value > 0) {
+          planByRecipe[recipe] = entry.value;
+        }
+      }
+      final requiredAmounts = totals(planByRecipe);
+      final lines = buildShoppingLines(
+        requiredAmounts: requiredAmounts,
+        units: {
+          for (final ingredient in catalog.ingredients)
+            ingredient.id: ingredient.canonicalUnit,
+        },
+        availableAmounts: inventoryBalances(data.movements),
+        prices: data.prices,
+      );
+      final summary = summarizeShopping(lines, budgetMxn: data.budgetMxn);
+      final markedCount = lines
+          .where((line) => data.markedIngredients.contains(line.ingredientId))
+          .length;
+      if (page == 1) {
+        shoppingProgress = '$markedCount de ${lines.length}';
+      }
+      final recipes = catalog.recipes
+          .where(
+            (recipe) =>
+                recipe.name.toLowerCase().contains(query) ||
+                recipe.ingredients.any(
+                  (item) => ingredients[item.ingredientId]!.name
+                      .toLowerCase()
+                      .contains(query),
+                ),
+          )
+          .toList();
+      final headerTitle = switch (page) {
+        0 => '¿Qué cocinamos?',
+        1 => 'Lista de compras',
+        2 => 'Mi cocina',
+        _ => 'Ajustes',
+      };
+      final headerSubtitle = switch (page) {
+        0 => 'Abre una receta y ajusta las raciones.',
+        1 => 'Lo que falta comprar según tu plan.',
+        2 => 'Inventario, entradas, ajustes y mermas.',
+        _ => 'Presupuesto, marcas y precios MXN.',
+      };
+      final header = Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: const Color(0xff174d3c),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                headerTitle,
+                style: const TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                headerSubtitle,
+                style: const TextStyle(color: Colors.white),
+              ),
+              if (page == 1) ...[
+                const SizedBox(height: 4),
+                const Text(
+                  'Marca lo que ya compraste.',
+                  style: TextStyle(color: Colors.white),
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'Registrar compra lo suma a tu inventario sin duplicarlo.',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+      content = ListView(
+        key: PageStorageKey(page),
+        scrollCacheExtent: const ScrollCacheExtent.pixels(3000),
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+        children: [
+          header,
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              'Datos guardados en tu dispositivo · Funciona sin conexión.',
+            ),
+          ),
+          if (page == 0) ...[
+            TextFormField(
+              initialValue: query,
+              onChanged: (value) =>
+                  setState(() => query = value.trim().toLowerCase()),
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Buscar receta o ingrediente',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (recipes.isEmpty) const Text('No hay coincidencias.'),
+            for (final recipe in recipes)
+              _RecipeCard(
+                recipe: recipe,
+                batches: data.planBatches[recipe.id] ?? 0,
+                ingredients: ingredients,
+                onChanged: (value) {
+                  ref
+                      .read(userDataProvider.notifier)
+                      .setPlanBatches(recipe.id, value);
+                },
+              ),
+          ] else if (page == 1) ...[
+            ShoppingSection(
+              ingredients: ingredients,
+              lines: lines,
+              summary: summary,
+              markedIngredients: data.markedIngredients,
+            ),
+          ] else if (page == 2) ...[
+            KitchenSection(ingredients: ingredients, snapshot: data),
+          ] else ...[
+            SettingsSection(ingredients: catalog.ingredients, snapshot: data),
+          ],
+        ],
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('Despensa Semanal'),
         centerTitle: false,
         actions: [
+          if (shoppingProgress != null)
+            Center(
+              child: Text(
+                shoppingProgress,
+                key: const ValueKey('shopping_progress'),
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: TextButton(
@@ -91,7 +270,7 @@ class _HomeState extends State<HomeScreen> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: page,
-        onDestinationSelected: (v) => setState(() => page = v),
+        onDestinationSelected: (value) => setState(() => page = value),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.menu_book_outlined),
@@ -101,222 +280,104 @@ class _HomeState extends State<HomeScreen> {
             icon: Icon(Icons.shopping_basket_outlined),
             label: 'Compras',
           ),
+          NavigationDestination(
+            icon: Icon(Icons.kitchen_outlined),
+            label: 'Mi cocina',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.tune_outlined),
+            label: 'Ajustes',
+          ),
         ],
       ),
-      body: SafeArea(
-        child: FutureBuilder(
-          future: data,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Center(
-                child: TextButton(
-                  onPressed: () => setState(() => data = widget.loader()),
-                  child: const Text('No se pudo abrir el catálogo. Reintentar'),
-                ),
-              );
-            }
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final catalog = snapshot.requireData;
-            final ingredients = {for (final i in catalog.ingredients) i.id: i};
-            String label(String id, Decimal amount) {
-              final unit = ingredients[id]!.canonicalUnit;
-              final base =
-                  '$amount ${unit == CanonicalUnit.piece ? (amount == Decimal.fromInt(1) ? "pieza" : "piezas") : unit.code}';
-              if (id == 'lettuce' && unit == CanonicalUnit.milliliter) {
-                final cups = _exactCups(amount);
-                if (cups != null) {
-                  return '$base = $cups de lechuga rebanada';
-                }
-              }
-              return base;
-            }
+      body: SafeArea(child: content),
+    );
+  }
+}
 
-            final shopping = totals(plan);
-            final ids = shopping.keys.toList()
-              ..sort(
-                (a, b) => ingredients[a]!.name.compareTo(ingredients[b]!.name),
-              );
-            final recipes = catalog.recipes
-                .where(
-                  (r) =>
-                      r.name.toLowerCase().contains(query) ||
-                      r.ingredients.any(
-                        (i) => ingredients[i.ingredientId]!.name
-                            .toLowerCase()
-                            .contains(query),
-                      ),
-                )
-                .toList();
-            return ListView(
-              key: PageStorageKey(page),
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: const Color(0xff174d3c),
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        page == 0 ? '¿Qué cocinamos?' : 'Lista de compras',
-                        style: const TextStyle(
-                          fontSize: 25,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        page == 0
-                            ? 'Abre una receta y ajusta las raciones.'
-                            : '${done.length} de ${ids.length} ingredientes marcados',
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      if (page == 1) ...[
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Marca lo que ya compraste.',
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    'Versión de prueba · La selección se pierde al cerrar la app.',
-                  ),
-                ),
-                if (page == 0) ...[
-                  TextFormField(
-                    initialValue: query,
-                    onChanged: (v) =>
-                        setState(() => query = v.trim().toLowerCase()),
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.search),
-                      hintText: 'Buscar receta o ingrediente',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (recipes.isEmpty) const Text('No hay coincidencias.'),
-                  for (final r in recipes)
-                    Card(
-                      key: ValueKey(r.id),
-                      color: Colors.white,
-                      elevation: 0,
-                      child: ExpansionTile(
-                        key: PageStorageKey('recipe_${r.id}'),
-                        title: Text(
-                          r.name,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        subtitle: Text(
-                          (plan[r] ?? 0) == 0
-                              ? '${r.ingredients.length} ingredientes'
-                              : 'En compras · ${plan[r]! * r.baseServings} raciones',
-                        ),
-                        childrenPadding: const EdgeInsets.fromLTRB(
-                          16,
-                          0,
-                          16,
-                          16,
-                        ),
-                        expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final i in r.ingredients)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      ingredients[i.ingredientId]!.name,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      label(
-                                        i.ingredientId,
-                                        i.quantity.amount *
-                                            Decimal.fromInt(
-                                              (plan[r] ?? 0) == 0
-                                                  ? 1
-                                                  : plan[r]!,
-                                            ),
-                                      ),
-                                      textAlign: TextAlign.end,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          const Divider(),
-                          Text(r.instructions),
-                          const SizedBox(height: 12),
-                          if ((plan[r] ?? 0) == 0)
-                            FilledButton(
-                              onPressed: () => change(r, 1),
-                              child: Text(
-                                'Añadir a compras · ${r.baseServings} ración',
-                              ),
-                            )
-                          else
-                            Row(
-                              children: [
-                                IconButton(
-                                  tooltip: 'Reducir raciones',
-                                  onPressed: () => change(r, plan[r]! - 1),
-                                  icon: const Icon(Icons.remove_circle_outline),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    'Raciones: ${plan[r]! * r.baseServings}',
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Aumentar raciones',
-                                  onPressed: () => change(r, plan[r]! + 1),
-                                  icon: const Icon(Icons.add_circle_outline),
-                                ),
-                              ],
-                            ),
-                        ],
-                      ),
-                    ),
-                ] else ...[
-                  if (ids.isEmpty)
-                    const Text(
-                      'Añade una receta para ver aquí los ingredientes.',
-                    )
-                  else
-                    for (final id in ids)
-                      CheckboxListTile(
-                        value: done.contains(id),
-                        onChanged: (v) => setState(() {
-                          if (v == true) {
-                            done.add(id);
-                          } else {
-                            done.remove(id);
-                          }
-                        }),
-                        title: Text(ingredients[id]!.name),
-                        subtitle: Text(label(id, shopping[id]!)),
-                        controlAffinity: ListTileControlAffinity.leading,
-                      ),
-                ],
-              ],
-            );
-          },
+final class _RecipeCard extends StatelessWidget {
+  const _RecipeCard({
+    required this.recipe,
+    required this.batches,
+    required this.ingredients,
+    required this.onChanged,
+  });
+
+  final Recipe recipe;
+  final int batches;
+  final Map<String, Ingredient> ingredients;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      key: ValueKey(recipe.id),
+      color: Colors.white,
+      elevation: 0,
+      child: ExpansionTile(
+        key: PageStorageKey('recipe_${recipe.id}'),
+        title: Text(
+          recipe.name,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
+        subtitle: Text(
+          batches == 0
+              ? '${recipe.ingredients.length} ingredientes'
+              : 'En compras · ${batches * recipe.baseServings} raciones',
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final item in recipe.ingredients)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Expanded(child: Text(ingredients[item.ingredientId]!.name)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      quantityLabel(
+                        ingredients[item.ingredientId]!,
+                        item.quantity.amount *
+                            Decimal.fromInt(batches == 0 ? 1 : batches),
+                      ),
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const Divider(),
+          Text(recipe.instructions),
+          const SizedBox(height: 12),
+          if (batches == 0)
+            FilledButton(
+              onPressed: () => onChanged(1),
+              child: Text('Añadir a compras · ${recipe.baseServings} ración'),
+            )
+          else
+            Row(
+              children: [
+                IconButton(
+                  tooltip: 'Reducir raciones',
+                  onPressed: () => onChanged(batches - 1),
+                  icon: const Icon(Icons.remove_circle_outline),
+                ),
+                Expanded(
+                  child: Text(
+                    'Raciones: ${batches * recipe.baseServings}',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Aumentar raciones',
+                  onPressed: () => onChanged(batches + 1),
+                  icon: const Icon(Icons.add_circle_outline),
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }

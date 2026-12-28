@@ -1,11 +1,13 @@
 import 'package:despensa_semanal/data/catalog/seed_catalog.dart';
+import 'package:despensa_semanal/data/local/user_data_store.dart';
 import 'package:despensa_semanal/presentation/home/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DespensaSemanalApp extends StatelessWidget {
-  const DespensaSemanalApp({super.key, this.loader = loadCatalog});
+  const DespensaSemanalApp({super.key, this.loader = loadCatalog, this.store});
 
   final Future<SeedCatalog> Function() loader;
+  final UserDataStore? store;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +18,7 @@ class DespensaSemanalApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xfffaf9f3),
       ),
       title: 'Despensa Semanal',
-      home: HomeScreen(loader: loader),
+      home: HomeScreen(loader: loader, store: store),
     );
   }
 }
