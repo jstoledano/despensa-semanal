@@ -6,9 +6,14 @@ class DespensaSemanalApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorSchemeSeed: const Color(0xff22634a),
+        scaffoldBackgroundColor: const Color(0xfffaf9f3),
+      ),
       title: 'Despensa Semanal',
-      home: HomeScreen(),
+      home: const HomeScreen(),
     );
   }
 }
