@@ -2,6 +2,7 @@ export 'canonical_unit.dart';
 export 'decimal.dart';
 export 'ingredient.dart';
 export 'preparation.dart';
+export 'purchase_presentation.dart';
 export 'quantity.dart';
 export 'recipe.dart';
 export 'recipe_variant.dart';

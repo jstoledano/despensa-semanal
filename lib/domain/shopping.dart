@@ -40,6 +40,25 @@ Decimal netRequiredAmount({
   return difference.isNegative ? Decimal.fromInt(0) : difference;
 }
 
+Decimal purchaseQuantityFor({
+  required Decimal netAmount,
+  PurchasePresentation? presentation,
+}) {
+  if (netAmount.isNegative) {
+    throw ArgumentError.value(
+      netAmount.toString(),
+      'net_amount',
+      'must be >= 0',
+    );
+  }
+  if (netAmount.isZero || presentation == null || !presentation.isPackage) {
+    return netAmount;
+  }
+  final packageAmount = presentation.packageAmount!;
+  final packages = netAmount.ceilDivide(packageAmount);
+  return packageAmount * Decimal.fromInt(packages);
+}
+
 final class ShoppingLine {
   ShoppingLine({
     required this.ingredientId,
@@ -48,6 +67,7 @@ final class ShoppingLine {
     required this.availableAmount,
     required this.netAmount,
     this.unitPriceMxn,
+    this.presentation,
   }) {
     validateStableId(ingredientId, field: 'ingredient_id');
     if (requiredAmount.isNegative || availableAmount.isNegative) {
@@ -67,6 +87,24 @@ final class ShoppingLine {
         'must be positive',
       );
     }
+    final selected = presentation;
+    if (selected != null) {
+      if (selected.ingredientId != ingredientId) {
+        throw ArgumentError.value(
+          selected.ingredientId,
+          'presentation.ingredient_id',
+          'must match shopping line ingredient',
+        );
+      }
+      final packagePrice = selected.packagePriceMxn;
+      if (packagePrice != null && !packagePrice.isPositive) {
+        throw ArgumentError.value(
+          packagePrice.toString(),
+          'package_price_mxn',
+          'must be positive',
+        );
+      }
+    }
   }
 
   final String ingredientId;
@@ -75,13 +113,46 @@ final class ShoppingLine {
   final Decimal availableAmount;
   final Decimal netAmount;
   final Decimal? unitPriceMxn;
+  final PurchasePresentation? presentation;
 
   bool get isCovered => netAmount.isZero;
-  bool get isMissingPrice => !isCovered && unitPriceMxn == null;
+  bool get usesPackage => (presentation?.isPackage ?? false) && !isCovered;
+
+  int get packageCount =>
+      usesPackage ? netAmount.ceilDivide(presentation!.packageAmount!) : 0;
+
+  Decimal get purchaseAmount {
+    if (isCovered) {
+      return Decimal.fromInt(0);
+    }
+    if (usesPackage) {
+      return presentation!.packageAmount! * Decimal.fromInt(packageCount);
+    }
+    return netAmount;
+  }
+
+  Decimal get surplusAmount => purchaseAmount - netAmount;
+
+  bool get isMissingPrice {
+    if (isCovered) {
+      return false;
+    }
+    if (usesPackage) {
+      return presentation!.packagePriceMxn == null;
+    }
+    return unitPriceMxn == null;
+  }
 
   Decimal? get subtotalMxn {
     if (isCovered) {
       return Decimal.fromInt(0);
+    }
+    if (usesPackage) {
+      final packagePrice = presentation!.packagePriceMxn;
+      if (packagePrice == null) {
+        return null;
+      }
+      return packagePrice * Decimal.fromInt(packageCount);
     }
     final price = unitPriceMxn;
     if (price == null) {
@@ -125,6 +196,7 @@ List<ShoppingLine> buildShoppingLines({
   required Map<String, CanonicalUnit> units,
   required Map<String, Decimal> availableAmounts,
   required Map<String, IngredientPrice> prices,
+  Map<String, PurchasePresentation> presentations = const {},
 }) {
   for (final entry in availableAmounts.entries) {
     if (entry.value.isNegative) {
@@ -163,6 +235,7 @@ List<ShoppingLine> buildShoppingLines({
         availableAmount: availableAmount,
         netAmount: net,
         unitPriceMxn: prices[id]?.unitPriceMxn,
+        presentation: presentations[id],
       ),
     );
   }
@@ -187,12 +260,12 @@ ShoppingSummary summarizeShopping(
     if (line.isCovered) {
       continue;
     }
-    final price = line.unitPriceMxn;
-    if (price == null) {
+    final subtotal = line.subtotalMxn;
+    if (subtotal == null) {
       partial = true;
       continue;
     }
-    knownTotal = knownTotal + line.netAmount * price;
+    knownTotal = knownTotal + subtotal;
   }
   var status = BudgetStatus.unknown;
   if (!partial && budgetMxn != null) {
