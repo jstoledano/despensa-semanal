@@ -160,7 +160,7 @@ class _HomeViewState extends ConsumerState<_HomeView> {
       final headerSubtitle = switch (page) {
         0 => 'Abre una receta y ajusta las raciones.',
         1 => 'Lo que falta comprar según tu plan.',
-        2 => 'Inventario, entradas, ajustes y mermas.',
+        2 => 'Lotes preparados, porciones, calendario e inventario.',
         _ => 'Presupuesto, marcas y precios MXN.',
       };
       final header = Padding(
@@ -244,7 +244,11 @@ class _HomeViewState extends ConsumerState<_HomeView> {
               markedIngredients: data.markedIngredients,
             ),
           ] else if (page == 2) ...[
-            KitchenSection(ingredients: ingredients, snapshot: data),
+            KitchenSection(
+              ingredients: ingredients,
+              recipes: recipesById,
+              snapshot: data,
+            ),
           ] else ...[
             SettingsSection(ingredients: catalog.ingredients, snapshot: data),
           ],
