@@ -3,7 +3,7 @@
 Todos los cambios relevantes de Despensa Semanal se documentan aquí.
 El formato se basa en Keep a Changelog y las versiones usan `versión+compilación`.
 
-## [Unreleased]
+## [0.2.1+3]
 
 ### Añadido
 
@@ -33,10 +33,17 @@ El formato se basa en Keep a Changelog y las versiones usan `versión+compilaci�
   sin modificar el plan.
 - Pruebas de determinismo, precios ausentes, integración de dominio,
   persistencia y flujos de interfaz del optimizador y preferencias.
+- Prueba de migración v5→v6 que conserva presupuesto y preferencias previas.
+
+### Corregido
+
+- La leyenda de existencias de porciones en Resumen se adapta a pantallas
+  estrechas (320×568) sin desbordes; se añadió prueba de regresión de
+  navegación y diálogos en ese ancho.
 
 ### Verificación
 
-- `flutter analyze` sin incidencias y `flutter test` con 120 pruebas aprobadas.
+- `flutter analyze` sin incidencias y `flutter test` con 122 pruebas aprobadas.
 - `dart analyze packages/optimizer` sin incidencias.
 - Sin compilación de APK en este cambio.
 

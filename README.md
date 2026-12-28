@@ -49,7 +49,7 @@ libremente cuánto cocinar, cuándo y cuántas veces consumir una preparación.
 
 ## Alcance previsto del MVP
 
-La versión 0.2.0+2 cubre solo la parte indicada en **Estado**; esta lista
+La versión 0.2.1+3 cubre solo la parte indicada en **Estado**; esta lista
 describe el alcance objetivo y no funcionalidad ya entregada.
 
 - Catálogo de ingredientes y recetas normalizado, con etiquetas y filtros
@@ -80,15 +80,16 @@ independiente de Flutter, la base de datos y la red.
 
 ## Estado
 
-Versión **0.2.0+2** en la rama `feature/offline-mvp`: MVP personal offline
+Versión **0.2.1+3** en la rama `feature/offline-mvp`: MVP personal offline
 para Android. El contrato funcional vigente está en `SPEC.md` (versión 2.0) y
-los cambios de esta versión en `CHANGELOG.md`.
+los cambios de esta versión en `CHANGELOG.md`. El esquema SQLite vigente es v6
+y se documenta en `docs/offline_catalog_api.md`.
 
 Implementado y probado localmente:
 
 - Catálogo semilla local validado (`schema_version` 1, `catalog_version` 1):
   14 ingredientes y 5 recetas en JSON empaquetado (1,801 y 4,187 bytes).
-- Persistencia local SQLite con drift, migraciones incrementales v1–v4 y carga
+- Persistencia local SQLite con drift, migraciones incrementales v1–v6 y carga
   transaccional del catálogo; operación sin conexión.
 - Recetas, variantes reutilizables y sustituciones manuales; planificación
   libre de lotes, porciones, calendario de consumos, inventario con
@@ -97,9 +98,16 @@ Implementado y probado localmente:
   consumos y sugerencias deterministas simples de inventario y sobrantes.
 - Lista de compras con necesidad neta, descuento de inventario, total parcial
   sin precios completos, presupuesto MXN editable, precios personales por
-  unidad canónica y marcado o registro de compras.
+  unidad canónica y presentaciones comerciales definidas por la persona
+  (venta exacta o paquete cerrado con excedente al inventario).
+- Ajustes con presupuesto, presentaciones, precios, prioridades del
+  optimizador, ingredientes vetados o preferidos y comensales predeterminados,
+  persistidos en el esquema v6.
+- Optimizador offline determinista en `packages/optimizer` con propuestas
+  explicables antes/después, aceptación confirmada o descarte sin modificar el
+  plan.
 - Tema culinario, ilustración original e icono launcher vectorial adaptativo
-  original; 88 pruebas automatizadas aprobadas y `flutter analyze` limpio.
+  original; 122 pruebas automatizadas aprobadas y `flutter analyze` limpio.
 
 Límites conocidos de esta versión:
 
@@ -108,15 +116,13 @@ Límites conocidos de esta versión:
   referencia ni equivalencias automáticas entre unidades.
 - No hay sincronización remota de catálogo: la aplicación usa únicamente los
   assets JSON locales empaquetados.
-- Ajustes gestiona presupuesto, precios, prioridades, ingredientes vetados o
-  preferidos y comensales predeterminados; no incluye sincronización remota.
 - El optimizador offline (`packages/optimizer`) es determinista y acotado:
   compara alternativas locales según prioridades configurables y muestra
   incertidumbre cuando faltan precios o tiempos. La búsqueda compleja y las
   mediciones de rendimiento en dispositivo real quedan pendientes.
 - La conservación se muestra desde `storage_suggestion` cuando está
   documentada o como «Conservación sin verificar»; no hay alertas de caducidad.
-- No se verificó ejecución en dispositivo Android real; el APK release local
+- No se verificó ejecución en dispositivo físico Android; el APK release local
   está firmado con clave de depuración y no está preparado para tienda.
 - Cuentas, backend/API, iOS, publicación en tienda, publicidad, suscripciones
   e IA permanecen fuera de esta versión.
