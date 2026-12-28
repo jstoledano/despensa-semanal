@@ -36,3 +36,42 @@ String moneyLabel(Decimal amount) => '\$$amount MXN';
 String unitPriceLabel(CanonicalUnit unit) {
   return unit == CanonicalUnit.piece ? 'pieza' : unit.code;
 }
+
+String portionAmountLabel(Decimal amount) {
+  return amount == Decimal.fromInt(1) ? '1 porción' : '$amount porciones';
+}
+
+const _weekdayShort = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+const _monthShort = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+String shortSpanishDate(DateTime date) {
+  return '${_weekdayShort[date.weekday - 1]} ${date.day} '
+      '${_monthShort[date.month - 1]}';
+}
+
+String calendarDayLabel(DateTime date, {required DateTime today}) {
+  final day = dateOnly(date);
+  final base = dateOnly(today);
+  final difference = day.difference(base).inDays;
+  final short = shortSpanishDate(day);
+  if (difference == 0) {
+    return 'Hoy · $short';
+  }
+  if (difference == 1) {
+    return 'Mañana · $short';
+  }
+  return '${short[0].toUpperCase()}${short.substring(1)}';
+}
