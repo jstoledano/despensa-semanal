@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 final class LocalDatabase implements QueryExecutorUser {
   LocalDatabase(this._executor);
 
-  static const int currentSchemaVersion = 4;
+  static const int currentSchemaVersion = 5;
 
   final QueryExecutor _executor;
   Future<void>? _opening;
@@ -45,6 +45,8 @@ final class LocalDatabase implements QueryExecutorUser {
         await _createSchemaV3(executor);
       case 4:
         await _createSchemaV4(executor);
+      case 5:
+        await _createSchemaV5(executor);
       default:
         throw StateError('Missing migration for schema version $version');
     }
@@ -266,6 +268,22 @@ final class LocalDatabase implements QueryExecutorUser {
         position INTEGER NOT NULL CHECK (position >= 0),
         PRIMARY KEY (variant_id, source_ingredient_id),
         UNIQUE (variant_id, position)
+      )
+    ''');
+  }
+
+  Future<void> _createSchemaV5(QueryExecutor executor) async {
+    await executor.runCustom('''
+      CREATE TABLE purchase_presentations (
+        ingredient_id TEXT PRIMARY KEY NOT NULL,
+        sale_mode TEXT NOT NULL CHECK (sale_mode IN ('exact', 'package')),
+        package_amount TEXT,
+        package_price_mxn TEXT,
+        CHECK (
+          (sale_mode = 'exact' AND package_amount IS NULL
+            AND package_price_mxn IS NULL)
+          OR (sale_mode = 'package' AND package_amount IS NOT NULL)
+        )
       )
     ''');
   }

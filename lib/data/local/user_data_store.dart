@@ -15,6 +15,8 @@ abstract interface class UserDataStore {
   Future<List<IngredientPrice>> readPrices();
   Future<void> savePrice(IngredientPrice price);
   Future<void> deletePrice(String ingredientId);
+  Future<List<PurchasePresentation>> readPurchasePresentations();
+  Future<void> savePurchasePresentation(PurchasePresentation presentation);
   Future<Decimal?> readBudgetMxn();
   Future<void> saveBudgetMxn(Decimal? budgetMxn);
   Future<List<RecipeVariant>> readVariants();
@@ -27,6 +29,7 @@ final class InMemoryUserDataStore implements UserDataStore {
   final List<InventoryMovement> _movements = [];
   final Set<String> _marks = {};
   final Map<String, IngredientPrice> _prices = {};
+  final Map<String, PurchasePresentation> _presentations = {};
   final Map<String, RecipeVariant> _variants = {};
   Decimal? _budgetMxn;
   int _nextMovementId = 1;
@@ -73,11 +76,15 @@ final class InMemoryUserDataStore implements UserDataStore {
     if (net.isZero) {
       return null;
     }
+    final purchaseQuantity = purchaseQuantityFor(
+      netAmount: net,
+      presentation: _presentations[ingredientId],
+    );
     final stored = await addMovement(
       InventoryMovement(
         ingredientId: ingredientId,
         kind: InventoryMovementKind.entry,
-        quantity: net,
+        quantity: purchaseQuantity,
       ),
     );
     _marks.remove(ingredientId);
@@ -114,6 +121,20 @@ final class InMemoryUserDataStore implements UserDataStore {
   @override
   Future<void> deletePrice(String ingredientId) async {
     _prices.remove(ingredientId);
+  }
+
+  @override
+  Future<List<PurchasePresentation>> readPurchasePresentations() async {
+    final presentations = _presentations.values.toList()
+      ..sort((a, b) => a.ingredientId.compareTo(b.ingredientId));
+    return List.unmodifiable(presentations);
+  }
+
+  @override
+  Future<void> savePurchasePresentation(
+    PurchasePresentation presentation,
+  ) async {
+    _presentations[presentation.ingredientId] = presentation;
   }
 
   @override

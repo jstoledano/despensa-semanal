@@ -235,6 +235,7 @@ void main() {
         await legacy.open();
         await legacy.execute('DROP TABLE recipe_variant_replacements');
         await legacy.execute('DROP TABLE recipe_variants');
+        await legacy.execute('DROP TABLE purchase_presentations');
         await legacy.execute(
           "INSERT INTO plan_items (recipe_id, batches, position) VALUES ('mexican_eggs', 2, 0)",
         );
@@ -266,7 +267,7 @@ void main() {
         final userData = UserDataRepository(upgraded);
         final preparation = PreparationRepository(upgraded);
         try {
-          expect(LocalDatabase.currentSchemaVersion, 4);
+          expect(LocalDatabase.currentSchemaVersion, 5);
           expect(await userData.readPlan(), [
             RecipePlanItem(recipeId: 'mexican_eggs', batches: 2),
           ]);

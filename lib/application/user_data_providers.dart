@@ -31,13 +31,18 @@ final class UserDataSnapshot {
     required Set<String> markedIngredients,
     required this.budgetMxn,
     required Iterable<RecipeVariant> variants,
+    Iterable<PurchasePresentation> presentations = const [],
   }) : planBatches = Map.unmodifiable(planBatches),
        movements = List.unmodifiable(movements),
        prices = Map.unmodifiable({
          for (final price in prices) price.ingredientId: price,
        }),
        markedIngredients = Set.unmodifiable(markedIngredients),
-       variants = List.unmodifiable(variants);
+       variants = List.unmodifiable(variants),
+       presentations = Map.unmodifiable({
+         for (final presentation in presentations)
+           presentation.ingredientId: presentation,
+       });
 
   final Map<String, int> planBatches;
   final List<InventoryMovement> movements;
@@ -45,6 +50,7 @@ final class UserDataSnapshot {
   final Set<String> markedIngredients;
   final Decimal? budgetMxn;
   final List<RecipeVariant> variants;
+  final Map<String, PurchasePresentation> presentations;
 
   UserDataSnapshot copyWith({
     Map<String, int>? planBatches,
@@ -54,6 +60,7 @@ final class UserDataSnapshot {
     Decimal? budgetMxn,
     bool clearBudget = false,
     Iterable<RecipeVariant>? variants,
+    Iterable<PurchasePresentation>? presentations,
   }) {
     return UserDataSnapshot(
       planBatches: planBatches ?? this.planBatches,
@@ -62,6 +69,7 @@ final class UserDataSnapshot {
       markedIngredients: markedIngredients ?? this.markedIngredients,
       budgetMxn: clearBudget ? null : budgetMxn ?? this.budgetMxn,
       variants: variants ?? this.variants,
+      presentations: presentations ?? this.presentations.values,
     );
   }
 }
@@ -83,6 +91,7 @@ final class UserDataNotifier extends AsyncNotifier<UserDataSnapshot> {
     final marks = await store.readShoppingMarks();
     final budget = await store.readBudgetMxn();
     final variants = await store.readVariants();
+    final presentations = await store.readPurchasePresentations();
     return UserDataSnapshot(
       planBatches: {for (final item in plan) item.recipeId: item.batches},
       movements: movements,
@@ -90,6 +99,7 @@ final class UserDataNotifier extends AsyncNotifier<UserDataSnapshot> {
       markedIngredients: marks,
       budgetMxn: budget,
       variants: variants,
+      presentations: presentations,
     );
   }
 
@@ -174,6 +184,21 @@ final class UserDataNotifier extends AsyncNotifier<UserDataSnapshot> {
     final nextPrices = Map<String, IngredientPrice>.from(current.prices)
       ..remove(ingredientId);
     state = AsyncData(current.copyWith(prices: nextPrices));
+  }
+
+  Future<void> savePurchasePresentation(
+    PurchasePresentation presentation,
+  ) async {
+    final current = state.requireValue;
+    await ref
+        .read(userDataStoreProvider)
+        .savePurchasePresentation(presentation);
+    final nextPresentations = Map<String, PurchasePresentation>.from(
+      current.presentations,
+    )..[presentation.ingredientId] = presentation;
+    state = AsyncData(
+      current.copyWith(presentations: nextPresentations.values),
+    );
   }
 
   Future<void> saveBudgetMxn(Decimal? budgetMxn) async {

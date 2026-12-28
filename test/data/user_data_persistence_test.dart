@@ -163,6 +163,7 @@ void main() {
       await legacy.execute('DROP TABLE meal_assignments');
       await legacy.execute('DROP TABLE recipe_variant_replacements');
       await legacy.execute('DROP TABLE recipe_variants');
+      await legacy.execute('DROP TABLE purchase_presentations');
       await legacy.execute('PRAGMA user_version = 1');
       await legacy.close();
 
@@ -184,6 +185,7 @@ void main() {
           'prices',
           'shopping_marks',
           'preferences',
+          'purchase_presentations',
         ]),
       );
     } finally {

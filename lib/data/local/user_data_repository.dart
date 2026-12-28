@@ -87,10 +87,15 @@ final class UserDataRepository implements UserDataStore {
       if (net.isZero) {
         return null;
       }
+      final presentation = await _presentationFor(executor, ingredientId);
+      final purchaseQuantity = purchaseQuantityFor(
+        netAmount: net,
+        presentation: presentation,
+      );
       final movement = InventoryMovement(
         ingredientId: ingredientId,
         kind: InventoryMovementKind.entry,
-        quantity: net,
+        quantity: purchaseQuantity,
       );
       applyInventoryMovement(available, movement);
       await executor.runInsert(
@@ -177,6 +182,32 @@ final class UserDataRepository implements UserDataStore {
     await _database.execute('DELETE FROM prices WHERE ingredient_id = ?', [
       ingredientId,
     ]);
+  }
+
+  @override
+  Future<List<PurchasePresentation>> readPurchasePresentations() async {
+    final rows = await _database.select(
+      'SELECT ingredient_id, sale_mode, package_amount, package_price_mxn '
+      'FROM purchase_presentations ORDER BY ingredient_id',
+    );
+    return [for (final row in rows) _presentationFromRow(row)];
+  }
+
+  @override
+  Future<void> savePurchasePresentation(
+    PurchasePresentation presentation,
+  ) async {
+    await _database.execute(
+      'INSERT OR REPLACE INTO purchase_presentations '
+      '(ingredient_id, sale_mode, package_amount, package_price_mxn) '
+      'VALUES (?, ?, ?, ?)',
+      [
+        presentation.ingredientId,
+        presentation.mode.code,
+        presentation.packageAmount?.toJson(),
+        presentation.packagePriceMxn?.toJson(),
+      ],
+    );
   }
 
   @override
@@ -325,6 +356,21 @@ final class UserDataRepository implements UserDataStore {
     });
   }
 
+  Future<PurchasePresentation?> _presentationFor(
+    QueryExecutor executor,
+    String ingredientId,
+  ) async {
+    final rows = await executor.runSelect(
+      'SELECT ingredient_id, sale_mode, package_amount, package_price_mxn '
+      'FROM purchase_presentations WHERE ingredient_id = ?',
+      [ingredientId],
+    );
+    if (rows.isEmpty) {
+      return null;
+    }
+    return _presentationFromRow(rows.single);
+  }
+
   Future<Decimal> _balanceFor(
     QueryExecutor executor,
     String ingredientId,
@@ -366,6 +412,32 @@ InventoryMovement _movementFromRow(Map<String, Object?> row) {
     throw FormatException('Invalid stored movement: ${error.message}');
   } on ArgumentError catch (error) {
     throw FormatException('Invalid stored movement: ${error.message}');
+  }
+}
+
+PurchasePresentation _presentationFromRow(Map<String, Object?> row) {
+  try {
+    final amount = row['package_amount'];
+    final price = row['package_price_mxn'];
+    return PurchasePresentation(
+      ingredientId: _readString(
+        row['ingredient_id'],
+        'purchase_presentations.ingredient_id',
+      ),
+      mode: PurchaseSaleMode.fromCode(
+        _readString(row['sale_mode'], 'purchase_presentations.sale_mode'),
+      ),
+      packageAmount: amount == null
+          ? null
+          : _parseDecimal(amount, 'purchase_presentations.package_amount'),
+      packagePriceMxn: price == null
+          ? null
+          : _parseDecimal(price, 'purchase_presentations.package_price_mxn'),
+    );
+  } on FormatException catch (error) {
+    throw FormatException('Invalid stored presentation: ${error.message}');
+  } on ArgumentError catch (error) {
+    throw FormatException('Invalid stored presentation: ${error.message}');
   }
 }
 

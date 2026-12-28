@@ -235,6 +235,7 @@ class _HomeViewState extends ConsumerState<_HomeView> {
         },
         availableAmounts: inventoryBalances(data.movements),
         prices: data.prices,
+        presentations: data.presentations,
       );
       final summary = summarizeShopping(lines, budgetMxn: data.budgetMxn);
       final markedCount = lines
