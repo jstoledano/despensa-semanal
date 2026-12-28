@@ -74,6 +74,22 @@ void main() {
       expect(() => Decimal.fromJson(double.infinity), throwsFormatException);
     });
 
+    test('divide hacia arriba con precisión decimal exacta', () {
+      expect(Decimal.fromInt(360).ceilDivide(Decimal.fromInt(375)), 1);
+      expect(Decimal.fromInt(360).ceilDivide(Decimal.fromInt(300)), 2);
+      expect(Decimal.fromInt(600).ceilDivide(Decimal.fromInt(250)), 3);
+      expect(Decimal.fromInt(0).ceilDivide(Decimal.fromInt(250)), 0);
+      expect(Decimal.parse('1.01').ceilDivide(Decimal.parse('0.5')), 3);
+      expect(
+        () => Decimal.fromInt(1).ceilDivide(Decimal.fromInt(0)),
+        throwsArgumentError,
+      );
+      expect(
+        () => Decimal.parse('-1').ceilDivide(Decimal.fromInt(1)),
+        throwsArgumentError,
+      );
+    });
+
     test('mantiene precisión para el ejemplo de compras escaladas', () {
       final perServing = Quantity(
         amount: Decimal.fromInt(60),

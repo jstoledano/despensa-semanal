@@ -1,7 +1,7 @@
 name: despensa_semanal
 description: "Planificación de recetas, porciones y compras."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.3.0+4
 
 workspace:
   - packages/optimizer
@@ -10,8 +10,13 @@ environment:
   sdk: ^3.14.4
 
 dependencies:
+  despensa_optimizer:
+    path: packages/optimizer
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
   flutter:
     sdk: flutter
+  flutter_riverpod: ^3.5.0
   material_ui: ^1.1.0
 
 dev_dependencies:
@@ -24,3 +29,4 @@ flutter:
   assets:
     - assets/data/ingredients.json
     - assets/data/recipes.json
+    - assets/data/documentary.json

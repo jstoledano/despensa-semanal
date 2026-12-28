@@ -47,7 +47,10 @@ libremente cuánto cocinar, cuándo y cuántas veces consumir una preparación.
   sustituye la atención de un profesional de la salud ni emite
   recomendaciones médicas.
 
-## Alcance de la primera versión
+## Alcance previsto del MVP
+
+La versión 0.3.0+4 cubre solo la parte indicada en **Estado**; esta lista
+describe el alcance objetivo y no funcionalidad ya entregada.
 
 - Catálogo de ingredientes y recetas normalizado, con etiquetas y filtros
   culinarios documentados.
@@ -77,6 +80,60 @@ independiente de Flutter, la base de datos y la red.
 
 ## Estado
 
-Fase M0: estructura mínima del proyecto Flutter para Android. El catálogo, el
-dominio, la persistencia funcional y la interfaz definitiva aún no están
-implementados. El contrato funcional vigente está en `SPEC.md` (versión 2.0).
+Versión **0.3.0+4** en la rama `feature/offline-mvp`: MVP personal offline
+para Android. El contrato funcional vigente está en `SPEC.md` (versión 2.0) y
+los cambios de esta versión en `CHANGELOG.md`. El esquema SQLite vigente es v7
+y se documenta en `docs/offline_catalog_api.md`.
+
+Implementado y probado localmente:
+
+- Catálogo semilla local validado (`schema_version` 1, `catalog_version` 2):
+  136 ingredientes (14 originales aprobados sin cambios + 122 ampliados) y 36
+  recetas operativas (5 originales aprobadas + 31 pendientes de revisión
+  culinaria) en JSON empaquetado, más índice documental de 306 fichas (88
+  platillos, 185 ingredientes, 21 preparaciones y 12 bebidas).
+- Persistencia local SQLite con drift, migraciones incrementales v1–v7 y carga
+  transaccional del catálogo y del índice documental; operación sin conexión.
+- Cartera offline en Recetas: búsqueda sin acentos y por alias, filtros por
+  tipo de ficha y por disponibilidad (calculable o pendiente), ficha con
+  cantidades originales, estados documentales, páginas y motivos legibles;
+  permite abrir recetas operativas o añadirlas al plan sin duplicar.
+- Recetas, variantes reutilizables y sustituciones manuales; planificación
+  libre de lotes, porciones, calendario de consumos, inventario con
+  movimientos y reutilización de sobrantes sin doble consumo.
+- Resumen offline con gráficos accesibles, existencias de porciones, próximos
+  consumos y sugerencias deterministas simples de inventario y sobrantes.
+- Lista de compras con necesidad neta, descuento de inventario, total parcial
+  sin precios completos, presupuesto MXN editable, precios personales por
+  unidad canónica y presentaciones comerciales definidas por la persona
+  (venta exacta o paquete cerrado con excedente al inventario).
+- Ajustes con presupuesto, presentaciones, precios, prioridades del
+  optimizador, ingredientes vetados o preferidos y comensales predeterminados,
+  persistidos en el esquema v7.
+- Optimizador offline determinista en `packages/optimizer` con propuestas
+  explicables antes/después, aceptación confirmada o descarte sin modificar el
+  plan.
+- Tema culinario, ilustración original e icono launcher vectorial adaptativo
+  original; 132 pruebas automatizadas aprobadas y `flutter analyze` limpio.
+
+Límites conocidos de esta versión:
+
+- De los 88 platillos de la guía, 32 son planificables y generan las 36 recetas
+  operativas; los 56 restantes son solo documentales y conservan su motivo
+  trazado: «al gusto», fracción no representable exactamente, unidad
+  incompatible, mezcla de unidades o cantidad faltante. Las 31 recetas
+  ampliadas están pendientes de revisión culinaria y del propietario.
+- No incluye presentaciones comerciales verificadas, precios de referencia ni
+  equivalencias automáticas entre unidades.
+- No hay sincronización remota de catálogo: la aplicación usa únicamente los
+  assets JSON locales empaquetados.
+- El optimizador offline (`packages/optimizer`) es determinista y acotado:
+  compara alternativas locales según prioridades configurables y muestra
+  incertidumbre cuando faltan precios o tiempos. La búsqueda compleja y las
+  mediciones de rendimiento en dispositivo real quedan pendientes.
+- La conservación se muestra desde `storage_suggestion` cuando está
+  documentada o como «Conservación sin verificar»; no hay alertas de caducidad.
+- No se verificó ejecución en dispositivo físico Android; el APK release local
+  está firmado con clave de depuración y no está preparado para tienda.
+- Cuentas, backend/API, iOS, publicación en tienda, publicidad, suscripciones
+  e IA permanecen fuera de esta versión.

@@ -1,5 +1,12 @@
 export 'canonical_unit.dart';
 export 'decimal.dart';
+export 'documentary.dart';
 export 'ingredient.dart';
+export 'plan_optimization.dart';
+export 'preparation.dart';
+export 'purchase_presentation.dart';
 export 'quantity.dart';
 export 'recipe.dart';
+export 'recipe_variant.dart';
+export 'user_data.dart';
+export 'user_preferences.dart';

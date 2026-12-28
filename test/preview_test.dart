@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:despensa_semanal/data/catalog/seed_catalog.dart';
 import 'package:despensa_semanal/presentation/home/home_screen.dart';
 import 'package:despensa_semanal/domain/shopping.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +9,12 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('suma aceite compartido sin mezclar aceite de oliva', () async {
-    final c = await loadCatalog();
+    final c = SeedCatalog.fromJsonStrings(
+      ingredientsSource: File('test/fixtures/catalog_v1/ingredients.json')
+          .readAsStringSync(),
+      recipesSource: File('test/fixtures/catalog_v1/recipes.json')
+          .readAsStringSync(),
+    );
     final result = totals({for (final r in c.recipes) r: 2});
     expect(result['oil'].toString(), '40');
     expect(result['olive_oil'].toString(), '10');
@@ -29,8 +37,11 @@ void main() {
     }
 
     await tap(find.text('Huevos a la mexicana'));
+    expect(find.textContaining('Añadir a compras · 1 ración'), findsOneWidget);
     await tap(find.textContaining('Añadir a compras'));
+    expect(find.textContaining('En compras · 1 ración'), findsOneWidget);
     await tap(find.byTooltip('Aumentar raciones'));
+    expect(find.textContaining('En compras · 2 raciones'), findsOneWidget);
     await tap(find.text('Compras'));
     expect(find.text('4 piezas'), findsOneWidget);
     await tap(find.text('Aceite'));
@@ -84,6 +95,12 @@ void main() {
       expect(t.takeException(), isNull);
       expect(find.textContaining('En compras ·'), findsOneWidget);
 
+      await t.scrollUntilVisible(
+        find.text(names[0]),
+        -300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.pumpAndSettle();
       await tap(find.text(names[0]));
       await tap(find.text(names[0]));
       expect(t.takeException(), isNull);

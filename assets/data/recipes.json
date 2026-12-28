@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": 1,
+  "catalog_version": 2,
   "recipes": [
     {
       "id": "chicken_with_purslane",
@@ -141,6 +141,1089 @@
         }
       ],
       "source": "cartera_alimentacion_2024:printed_page_16:pdf_page_17:md_lines_485-490:day_3_breakfast:quesadillas_con_flor_de_calabaza"
+    },
+    {
+      "id": "dish_alambre_de_pollo",
+      "name": "Alambre de pollo",
+      "instructions": "Platillo documentado en la cartera (menú 23, comida) con: Fajitas de pechuga de pollo, Verduras: pimientos y cebolla, Aceite, Arroz blanco y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "chicken",
+          "quantity": "60",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "prep_arroz_blanco",
+          "quantity": "60",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_26:pdf_page_27:menu_23:comida:dish:alambre_de_pollo:occ-p27-0016",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_alambre_de_res",
+      "name": "Alambre de res",
+      "instructions": "Platillo documentado en la cartera (menú 1, comida) con: Carne de res, Verduras mixtas, Aceite, Tortilla de maíz y Frijoles caldosos. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_carne_de_res",
+          "quantity": "60",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "10",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "prep_frijoles_caldosos",
+          "quantity": "120",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_15:pdf_page_16:menu_1:comida:dish:alambre_de_res:occ-p16-0015",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_arroz_con_verdura",
+      "name": "Arroz con verdura",
+      "instructions": "Platillo documentado en la cartera (menú 9, comida) con: Arroz, Zanahoria y chícharos y Aceite. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_arroz",
+          "quantity": "60",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_mezcla_zanahoria_chicharo",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_19:pdf_page_20:menu_9:comida:dish:arroz_con_verdura:occ-p20-0010",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_avena",
+      "name": "Avena",
+      "instructions": "Platillo documentado en la cartera (menú 18, desayuno) con: Avena cocida, Leche descremada y Fresa rebanada. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_avena",
+          "quantity": "180",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_leche_descremada",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_fresa",
+          "quantity": "240",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_23:pdf_page_24:menu_18:desayuno:dish:avena:occ-p24-0028",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_bistec_en_salsa_verde",
+      "name": "Bistec en salsa verde",
+      "instructions": "Platillo documentado en la cartera (ejemplo de comida, comida) con: bistec de res, nopales picados y aceite. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_carne_de_res",
+          "quantity": "60",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_nopal",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "10",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_13:pdf_page_14:example-p14-comida:dish:bistec_en_salsa_verde:occ-p14-0001",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_calabacitas_a_la_mexicana",
+      "name": "Calabacitas a la mexicana",
+      "instructions": "Platillo documentado en la cartera (menú 7, desayuno) con: Calabacita picada, Elote desgranado, Jitomate y cebolla picada, Aceite, Queso panela y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_calabacita",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_elote",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_mezcla_jitomate_cebolla",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "panela_cheese",
+          "quantity": "80",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "1",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_18:pdf_page_19:menu_7:desayuno:dish:calabacitas_a_la_mexicana:occ-p19-0001",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_calabacitas_a_la_mexicana_v2",
+      "name": "Calabacitas a la mexicana (variante 2)",
+      "instructions": "Platillo documentado en la cartera (menú 13, cena) con: Calabacita picada, Elote desgranado, Jitomate y cebolla picada, Aceite, Queso panela, Tortilla de maíz y Frijoles caldosos. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_calabacita",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_elote",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_mezcla_jitomate_cebolla",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "panela_cheese",
+          "quantity": "40",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "1",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "prep_frijoles_caldosos",
+          "quantity": "120",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_21:pdf_page_22:menu_13:cena:dish:calabacitas_a_la_mexicana:occ-p22-0018",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_caldo_de_res",
+      "name": "Caldo de res",
+      "instructions": "Platillo documentado en la cartera (menú 16, comida) con: Maciza de res, Verduras mixtas, Aceite y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_carne_de_res",
+          "quantity": "50",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "3",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_22:pdf_page_23:menu_16:comida:dish:caldo_de_res:occ-p23-0046",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_caldo_tlalpeno",
+      "name": "Caldo tlalpeño",
+      "instructions": "Platillo documentado en la cartera (menú 13, desayuno) con: Verduras mixtas, Pechuga de pollo deshebrada, Arroz, Aceite y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "chicken",
+          "quantity": "60",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_arroz",
+          "quantity": "60",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "1",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_21:pdf_page_22:menu_13:desayuno:dish:caldo_tlalpeno:occ-p22-0001",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_caldo_tlalpeno_v2",
+      "name": "Caldo tlalpeño (variante 2)",
+      "instructions": "Platillo documentado en la cartera (menú 23, cena) con: Verduras mixtas, Pechuga de pollo deshebrada, Aceite, Arroz rojo y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "chicken",
+          "quantity": "30",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "red_rice",
+          "quantity": "60",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "1",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_26:pdf_page_27:menu_23:cena:dish:caldo_tlalpeno:occ-p27-0023",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_enfrijoladas",
+      "name": "Enfrijoladas",
+      "instructions": "Platillo documentado en la cartera (menú 24, desayuno) con: Pechuga de pollo deshebrada, Frijoles caldosos, Aceite, Pico de gallo y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "chicken",
+          "quantity": "60",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "prep_frijoles_caldosos",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "prep_pico_de_gallo",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_26:pdf_page_27:menu_24:desayuno:dish:enfrijoladas:occ-p27-0031",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_ensalada_de_huevo",
+      "name": "Ensalada de huevo",
+      "instructions": "Platillo documentado en la cartera (menú 19, cena) con: Huevo duro picado, Lechugas mixtas, Jitomate y cebolla, Aceite de oliva y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "egg",
+          "quantity": "1",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "lettuce",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_mezcla_jitomate_cebolla",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "olive_oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_24:pdf_page_25:menu_19:cena:dish:ensalada_de_huevo:occ-p25-0021",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_espagueti_con_champinones",
+      "name": "Espagueti con champiñones",
+      "instructions": "Platillo documentado en la cartera (menú 18, comida) con: Espagueti cocido, Champiñones, Salsa de jitomate natural, Pollo, Queso panela rallado y Aceite. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_espagueti",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "mushrooms",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "prep_salsa_de_jitomate_natural",
+          "quantity": "2",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "chicken",
+          "quantity": "30",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "panela_cheese",
+          "quantity": "40",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "10",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_23:pdf_page_24:menu_18:comida:dish:espagueti_con_champinones:occ-p24-0038",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_fajitas_de_pollo",
+      "name": "Fajitas de pollo",
+      "instructions": "Platillo documentado en la cartera (menú 6, comida) con: Pollo, Pimiento rojo y cebolla, Aceite, Tortilla de maíz y Frijoles caldosos. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "chicken",
+          "quantity": "60",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_mezcla_pimiento_cebolla",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "prep_frijoles_caldosos",
+          "quantity": "120",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_17:pdf_page_18:menu_6:comida:dish:fajitas_de_pollo:occ-p18-0046",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_flautas_de_pollo",
+      "name": "Flautas de pollo",
+      "instructions": "Platillo documentado en la cartera (menú 21, desayuno) con: Tortilla de maíz, Aceite, Pollo y Verdura: lechuga, jitomate y cebolla. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "chicken",
+          "quantity": "60",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "240",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_25:pdf_page_26:menu_21:desayuno:dish:flautas_de_pollo:occ-p26-0001",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_huevo_a_la_mexicana",
+      "name": "Huevo a la mexicana",
+      "instructions": "Platillo documentado en la cartera (menú 4, cena) con: Huevo, Jitomate, cebolla y chile serrano, Aceite y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "egg",
+          "quantity": "1",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "ing_mezcla_jitomate_cebolla_chile_serrano",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_16:pdf_page_17:menu_4:cena:dish:huevo_a_la_mexicana:occ-p17-0052",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_huevo_con_ejotes",
+      "name": "Huevo con ejotes",
+      "instructions": "Platillo documentado en la cartera (menú 27, desayuno) con: Claras de huevo, Ejote, Aceite y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "egg_whites",
+          "quantity": "4",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "ing_ejote",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_28:pdf_page_29:menu_27:desayuno:dish:huevo_con_ejotes:occ-p29-0001",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_omelette_de_ejotes",
+      "name": "Omelette de ejotes",
+      "instructions": "Platillo documentado en la cartera (menú 20, desayuno) con: Claras de huevo, Ejote, Pan de caja y Aceite. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "egg_whites",
+          "quantity": "4",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "ing_ejote",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_pan_de_caja",
+          "quantity": "2",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_24:pdf_page_25:menu_20:desayuno:dish:omelette_de_ejotes:occ-p25-0029",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_omelette_de_espinacas",
+      "name": "Omelette de espinacas",
+      "instructions": "Platillo documentado en la cartera (menú 9, cena) con: Huevo, Espinaca, Aceite y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "egg",
+          "quantity": "1",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "ing_espinaca",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_19:pdf_page_20:menu_9:cena:dish:omelette_de_espinacas:occ-p20-0020",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_omelette_de_espinacas_v2",
+      "name": "Omelette de espinaca",
+      "instructions": "Platillo documentado en la cartera (menú 24, cena) con: Huevo, Espinaca cocida, Tortilla de maíz y Aceite. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "egg",
+          "quantity": "1",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "ing_espinaca",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_26:pdf_page_27:menu_24:cena:dish:omelette_de_espinacas:occ-p27-0048",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_omelette_de_verduras_mixtas",
+      "name": "Omelette de verduras mixtas",
+      "instructions": "Platillo documentado en la cartera (menú 6, cena) con: Claras de huevo, Verduras mixtas, Aceite y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "egg_whites",
+          "quantity": "2",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_17:pdf_page_18:menu_6:cena:dish:omelette_de_verduras_mixtas:occ-p18-0053",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_pescado_a_la_plancha",
+      "name": "Pescado a la plancha",
+      "instructions": "Platillo documentado en la cartera (menú 10, comida) con: Filete de pescado, Verduras mixtas, Aceite y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_pescado",
+          "quantity": "80",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_19:pdf_page_20:menu_10:comida:dish:pescado_a_la_plancha:occ-p20-0043",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_pescado_empapelado_con_ensalada",
+      "name": "Pescado empapelado con ensalada",
+      "instructions": "Platillo documentado en la cartera (menú 2, comida) con: Filete de pescado, Verduras mixtas, Arroz rojo, Aceite, Tortilla de maíz y Alubias caldosas. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_pescado",
+          "quantity": "80",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "red_rice",
+          "quantity": "60",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "10",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "prep_alubias_caldosas",
+          "quantity": "120",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_15:pdf_page_16:menu_2:comida:dish:pescado_empapelado_con_ensalada:occ-p16-0042",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_picadillo_de_res",
+      "name": "Picadillo de res",
+      "instructions": "Platillo documentado en la cartera (menú 7, comida) con: Pulpa de res molida, Verduras mixtas: zanahoria, chayote, pimiento, cebolla, jitomate y calabaza, Aceite y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_carne_de_res",
+          "quantity": "60",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "3",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_18:pdf_page_19:menu_7:comida:dish:picadillo_de_res:occ-p19-0017",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_pollo_a_la_parrilla",
+      "name": "Pollo a la parrilla",
+      "instructions": "Platillo documentado en la cartera (menú 11, comida) con: Pollo, Arroz, Aceite y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "chicken",
+          "quantity": "60",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_arroz",
+          "quantity": "60",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "10",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_20:pdf_page_21:menu_11:comida:dish:pollo_a_la_parrilla:occ-p21-0011",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_pollo_en_salsa_verde",
+      "name": "Pollo en salsa verde",
+      "instructions": "Platillo documentado en la cartera (menú 4, comida) con: Pieza de pollo sin piel, Nopales picados cocidos, Tortilla de maíz, Aceite y Frijoles caldosos. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "chicken",
+          "quantity": "60",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_nopal",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "10",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "prep_frijoles_caldosos",
+          "quantity": "120",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_16:pdf_page_17:menu_4:comida:dish:pollo_en_salsa_verde:occ-p17-0045",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_sopa_de_alubias",
+      "name": "Sopa de alubias",
+      "instructions": "Platillo documentado en la cartera (menú 8, comida) con: Alubias caldosas y Aceite. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "prep_alubias_caldosas",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_18:pdf_page_19:menu_8:comida:dish:sopa_de_alubias:occ-p19-0040",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_sopa_de_monito_con_verduras",
+      "name": "Sopa de moñito con verduras",
+      "instructions": "Platillo documentado en la cartera (menú 3, comida) con: Pasta de moñito cocida, Verduras mixtas y Aceite. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_pasta",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_16:pdf_page_17:menu_3:comida:dish:sopa_de_monito_con_verduras:occ-p17-0010",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_tacos_dorados_de_queso",
+      "name": "Tacos dorados de queso",
+      "instructions": "Platillo documentado en la cartera (menú 15, cena) con: Queso panela, Aceite, Verdura: lechuga, jitomate y cebolla y Tortilla de maíz. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "panela_cheese",
+          "quantity": "40",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "corn_tortilla",
+          "quantity": "2",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_22:pdf_page_23:menu_15:cena:dish:tacos_dorados_de_queso:occ-p23-0023",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_tostadas_de_picadillo_de_res",
+      "name": "Tostadas de picadillo de res",
+      "instructions": "Platillo documentado en la cartera (menú 14, cena) con: Pulpa de res molida, Verduras mixtas: zanahoria, chayote, pimiento, cebolla, jitomate y calabaza, Aceite, Jitomate y cebolla y Tostada de maíz horneada. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "ing_carne_de_res",
+          "quantity": "30",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "ing_verduras_mixtas",
+          "quantity": "120",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_mezcla_jitomate_cebolla",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_tostada_de_maiz_horneada",
+          "quantity": "4",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_21:pdf_page_22:menu_14:cena:dish:tostadas_de_picadillo_de_res:occ-p22-0046",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
+    },
+    {
+      "id": "dish_tostadas_de_tinga_de_pollo",
+      "name": "Tostadas de tinga de pollo",
+      "instructions": "Platillo documentado en la cartera (menú 1, cena) con: Pechuga de pollo deshebrada, Aceite, Jitomate y cebolla y Tostada de maíz horneada. La fuente no incluye pasos culinarios; redacción culinaria pendiente de revisión.",
+      "base_servings": 1,
+      "ingredients": [
+        {
+          "ingredient_id": "chicken",
+          "quantity": "30",
+          "unit": "g"
+        },
+        {
+          "ingredient_id": "oil",
+          "quantity": "5",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_mezcla_jitomate_cebolla",
+          "quantity": "240",
+          "unit": "ml"
+        },
+        {
+          "ingredient_id": "ing_tostada_de_maiz_horneada",
+          "quantity": "4",
+          "unit": "piece"
+        }
+      ],
+      "source": "cartera_alimentacion_2024:printed_page_15:pdf_page_16:menu_1:cena:dish:tostadas_de_tinga_de_pollo:occ-p16-0022",
+      "tags": [
+        "source_cartera",
+        "culinary_review_pending"
+      ]
     }
   ]
 }

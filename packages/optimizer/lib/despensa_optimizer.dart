@@ -1,5 +1,9 @@
 /// Optimizador determinista de planes de comidas y compras.
 ///
 /// Paquete Dart puro, independiente de Flutter, SQLite y HTTP.
-/// Su implementación se difiere a una fase posterior.
 library;
+
+export 'src/optimization_priority.dart';
+export 'src/optimizer_decimal.dart';
+export 'src/plan_metrics.dart';
+export 'src/plan_optimizer.dart';

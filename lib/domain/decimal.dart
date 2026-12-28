@@ -96,6 +96,26 @@ final class Decimal implements Comparable<Decimal> {
 
   double toDouble() => double.parse(toString());
 
+  int ceilDivide(Decimal divisor) {
+    if (!divisor.isPositive) {
+      throw ArgumentError.value(
+        divisor.toString(),
+        'divisor',
+        'must be positive',
+      );
+    }
+    if (isNegative) {
+      throw ArgumentError.value(toString(), 'dividend', 'must be >= 0');
+    }
+    final scale = _scale > divisor._scale ? _scale : divisor._scale;
+    final numerator = _unscaled * _pow10(scale - _scale);
+    final denominator = divisor._unscaled * _pow10(scale - divisor._scale);
+    final quotient = numerator ~/ denominator;
+    final remainder = numerator % denominator;
+    return (remainder == BigInt.zero ? quotient : quotient + BigInt.one)
+        .toInt();
+  }
+
   String toJson() => toString();
 
   static Decimal _normalized(BigInt unscaled, int scale) {
