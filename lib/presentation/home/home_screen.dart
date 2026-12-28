@@ -19,6 +19,18 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeState();
 }
 
+String? _exactCups(Decimal milliliters) {
+  final text = milliliters.toString();
+  final dot = text.indexOf('.');
+  final fractionDigits = dot == -1 ? 0 : text.length - dot - 1;
+  final digits = fractionDigits == 0 ? text : text.replaceFirst('.', '');
+  final numerator = BigInt.parse(digits);
+  final denominator = BigInt.from(240) * BigInt.from(10).pow(fractionDigits);
+  if (numerator % denominator != BigInt.zero) return null;
+  final cups = numerator ~/ denominator;
+  return cups == BigInt.one ? '1 taza' : '$cups tazas';
+}
+
 class _HomeState extends State<HomeScreen> {
   late Future<SeedCatalog> data = widget.loader();
   final plan = <Recipe, int>{};
@@ -32,10 +44,56 @@ class _HomeState extends State<HomeScreen> {
     });
   }
 
+  void showMeasures(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Medidas y equivalencias'),
+        scrollable: true,
+        content: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Las cantidades en ml son volumen, no peso. '
+              'No se muestran equivalencias en gramos.',
+            ),
+            SizedBox(height: 12),
+            Text('1 taza = 240 ml'),
+            Text('1 cucharada = 15 ml'),
+            Text('1 cucharadita = 5 ml'),
+            SizedBox(height: 12),
+            Text(
+              'Ejemplo: 200 ml de lechuga rebanada = '
+              '¾ de taza + 1 cucharada + 1 cucharadita.',
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Despensa Semanal'), centerTitle: false),
+      appBar: AppBar(
+        title: const Text('Despensa Semanal'),
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: TextButton(
+              onPressed: () => showMeasures(context),
+              child: const Text('Medidas'),
+            ),
+          ),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: page,
         onDestinationSelected: (v) => setState(() => page = v),
@@ -69,7 +127,15 @@ class _HomeState extends State<HomeScreen> {
             final ingredients = {for (final i in catalog.ingredients) i.id: i};
             String label(String id, Decimal amount) {
               final unit = ingredients[id]!.canonicalUnit;
-              return '$amount ${unit == CanonicalUnit.piece ? (amount == Decimal.fromInt(1) ? "pieza" : "piezas") : unit.code}';
+              final base =
+                  '$amount ${unit == CanonicalUnit.piece ? (amount == Decimal.fromInt(1) ? "pieza" : "piezas") : unit.code}';
+              if (id == 'lettuce' && unit == CanonicalUnit.milliliter) {
+                final cups = _exactCups(amount);
+                if (cups != null) {
+                  return '$base = $cups de lechuga rebanada';
+                }
+              }
+              return base;
             }
 
             final shopping = totals(plan);
@@ -116,6 +182,13 @@ class _HomeState extends State<HomeScreen> {
                             : '${done.length} de ${ids.length} ingredientes marcados',
                         style: const TextStyle(color: Colors.white),
                       ),
+                      if (page == 1) ...[
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Marca lo que ya compraste.',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -144,6 +217,7 @@ class _HomeState extends State<HomeScreen> {
                       color: Colors.white,
                       elevation: 0,
                       child: ExpansionTile(
+                        key: PageStorageKey('recipe_${r.id}'),
                         title: Text(
                           r.name,
                           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -171,13 +245,19 @@ class _HomeState extends State<HomeScreen> {
                                       ingredients[i.ingredientId]!.name,
                                     ),
                                   ),
-                                  Text(
-                                    label(
-                                      i.ingredientId,
-                                      i.quantity.amount *
-                                          Decimal.fromInt(
-                                            (plan[r] ?? 0) == 0 ? 1 : plan[r]!,
-                                          ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      label(
+                                        i.ingredientId,
+                                        i.quantity.amount *
+                                            Decimal.fromInt(
+                                              (plan[r] ?? 0) == 0
+                                                  ? 1
+                                                  : plan[r]!,
+                                            ),
+                                      ),
+                                      textAlign: TextAlign.end,
                                     ),
                                   ),
                                 ],
