@@ -9,10 +9,13 @@ import 'package:despensa_semanal/presentation/formatting.dart';
 import 'package:despensa_semanal/presentation/home/kitchen_section.dart';
 import 'package:despensa_semanal/presentation/home/settings_section.dart';
 import 'package:despensa_semanal/presentation/home/shopping_section.dart';
+import 'package:despensa_semanal/presentation/summary/summary_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 export '../../data/catalog/bundled_catalog.dart' show loadCatalog;
+
+enum _HomePage { recipes, summary, shopping, kitchen, settings }
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -48,7 +51,7 @@ class _HomeView extends ConsumerStatefulWidget {
 }
 
 class _HomeViewState extends ConsumerState<_HomeView> {
-  int page = 0;
+  _HomePage page = _HomePage.recipes;
   String query = '';
 
   void showMeasures(BuildContext context) {
@@ -237,7 +240,7 @@ class _HomeViewState extends ConsumerState<_HomeView> {
       final markedCount = lines
           .where((line) => data.markedIngredients.contains(line.ingredientId))
           .length;
-      if (page == 1) {
+      if (page == _HomePage.shopping) {
         shoppingProgress = '$markedCount de ${lines.length}';
       }
       bool matchesQuery(Recipe recipe) =>
@@ -265,23 +268,27 @@ class _HomeViewState extends ConsumerState<_HomeView> {
         }
       }
       final headerTitle = switch (page) {
-        0 => '¿Qué cocinamos?',
-        1 => 'Lista de compras',
-        2 => 'Mi cocina',
-        _ => 'Ajustes',
+        _HomePage.recipes => '¿Qué cocinamos?',
+        _HomePage.summary => 'Resumen',
+        _HomePage.shopping => 'Lista de compras',
+        _HomePage.kitchen => 'Mi cocina',
+        _HomePage.settings => 'Ajustes',
       };
       final headerSubtitle = switch (page) {
-        0 => 'Abre una receta y ajusta las raciones.',
-        1 => 'Lo que falta comprar según tu plan.',
-        2 => 'Lotes preparados, porciones, calendario e inventario.',
-        _ => 'Presupuesto, marcas y precios MXN.',
+        _HomePage.recipes => 'Abre una receta y ajusta las raciones.',
+        _HomePage.summary => 'Compras, existencias, calendario y sugerencias.',
+        _HomePage.shopping => 'Lo que falta comprar según tu plan.',
+        _HomePage.kitchen =>
+          'Lotes preparados, porciones, calendario e inventario.',
+        _HomePage.settings => 'Presupuesto, marcas y precios MXN.',
       };
+      final scheme = Theme.of(context).colorScheme;
       final header = Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: const Color(0xff174d3c),
+            color: scheme.primary,
             borderRadius: BorderRadius.circular(24),
           ),
           child: Column(
@@ -289,24 +296,28 @@ class _HomeViewState extends ConsumerState<_HomeView> {
             children: [
               Text(
                 headerTitle,
-                style: const TextStyle(
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onPrimary,
                 ),
               ),
               const SizedBox(height: 8),
-              Text(headerSubtitle, style: const TextStyle(color: Colors.white)),
-              if (page == 1) ...[
+              Text(
+                headerSubtitle,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: scheme.onPrimary),
+              ),
+              if (page == _HomePage.shopping) ...[
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Marca lo que ya compraste.',
-                  style: TextStyle(color: Colors.white),
+                  style: TextStyle(color: scheme.onPrimary),
                 ),
                 const SizedBox(height: 2),
-                const Text(
+                Text(
                   'Registrar compra lo suma a tu inventario sin duplicarlo.',
-                  style: TextStyle(color: Colors.white),
+                  style: TextStyle(color: scheme.onPrimary),
                 ),
               ],
             ],
@@ -314,7 +325,7 @@ class _HomeViewState extends ConsumerState<_HomeView> {
         ),
       );
       content = ListView(
-        key: PageStorageKey(page),
+        key: PageStorageKey(page.name),
         scrollCacheExtent: const ScrollCacheExtent.pixels(3000),
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
         children: [
@@ -325,7 +336,7 @@ class _HomeViewState extends ConsumerState<_HomeView> {
               'Datos guardados en tu dispositivo · Funciona sin conexión.',
             ),
           ),
-          if (page == 0) ...[
+          if (page == _HomePage.recipes) ...[
             TextFormField(
               initialValue: query,
               onChanged: (value) =>
@@ -357,14 +368,22 @@ class _HomeViewState extends ConsumerState<_HomeView> {
                     ? null
                     : () => _deleteVariant(context, card.variant!),
               ),
-          ] else if (page == 1) ...[
+          ] else if (page == _HomePage.summary) ...[
+            SummarySection(
+              ingredients: ingredients,
+              recipes: recipesById,
+              snapshot: data,
+              shoppingSummary: summary,
+              onOpenKitchen: () => setState(() => page = _HomePage.kitchen),
+            ),
+          ] else if (page == _HomePage.shopping) ...[
             ShoppingSection(
               ingredients: ingredients,
               lines: lines,
               summary: summary,
               markedIngredients: data.markedIngredients,
             ),
-          ] else if (page == 2) ...[
+          ] else if (page == _HomePage.kitchen) ...[
             KitchenSection(
               ingredients: ingredients,
               recipes: recipesById,
@@ -399,12 +418,18 @@ class _HomeViewState extends ConsumerState<_HomeView> {
         ],
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: page,
-        onDestinationSelected: (value) => setState(() => page = value),
+        selectedIndex: page.index,
+        onDestinationSelected: (value) {
+          setState(() => page = _HomePage.values[value]);
+        },
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.menu_book_outlined),
             label: 'Recetas',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.insights_outlined),
+            label: 'Resumen',
           ),
           NavigationDestination(
             icon: Icon(Icons.shopping_basket_outlined),
