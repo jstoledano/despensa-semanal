@@ -443,8 +443,11 @@ final class _KitchenSectionState extends ConsumerState<KitchenSection> {
   ) async {
     final input = await showDialog<_AssignInput>(
       context: context,
-      builder: (context) =>
-          _AssignDialog(batchId: batch.id!, available: available),
+      builder: (context) => _AssignDialog(
+        batchId: batch.id!,
+        available: available,
+        initialDiners: widget.snapshot.preferences.defaultDiners,
+      ),
     );
     if (input == null || !context.mounted) return;
     await _runAction(
@@ -811,10 +814,15 @@ final class _AssignInput {
 }
 
 final class _AssignDialog extends StatefulWidget {
-  const _AssignDialog({required this.batchId, required this.available});
+  const _AssignDialog({
+    required this.batchId,
+    required this.available,
+    this.initialDiners,
+  });
 
   final int batchId;
   final Decimal available;
+  final int? initialDiners;
 
   @override
   State<_AssignDialog> createState() => _AssignDialogState();
@@ -824,7 +832,9 @@ final class _AssignDialogState extends State<_AssignDialog> {
   final _portions = TextEditingController(text: '1');
   final _date = TextEditingController(text: _todayIso());
   final _label = TextEditingController();
-  final _diners = TextEditingController();
+  late final _diners = TextEditingController(
+    text: widget.initialDiners?.toString() ?? '',
+  );
   String? _error;
 
   @override

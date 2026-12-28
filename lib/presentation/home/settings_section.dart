@@ -1,3 +1,4 @@
+import 'package:despensa_optimizer/despensa_optimizer.dart';
 import 'package:despensa_semanal/application/user_data_providers.dart';
 import 'package:despensa_semanal/domain/domain.dart';
 import 'package:despensa_semanal/presentation/formatting.dart';
@@ -17,7 +18,11 @@ final class SettingsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final budget = snapshot.budgetMxn;
+    final preferences = snapshot.preferences;
     final sorted = [...ingredients]..sort((a, b) => a.name.compareTo(b.name));
+    final ingredientsById = {
+      for (final ingredient in ingredients) ingredient.id: ingredient,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -38,6 +43,100 @@ final class SettingsSection extends ConsumerWidget {
               onPressed: () => _editBudget(context, ref, budget),
               child: const Text('Editar'),
             ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'Preferencias de planificación',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'El optimizador solo propone cambios según estas prioridades y '
+          'vetos; nunca modifica tu plan sin confirmación.',
+        ),
+        const SizedBox(height: 4),
+        Card(
+          color: Colors.white,
+          elevation: 0,
+          child: Column(
+            children: [
+              ListTile(
+                key: const ValueKey('priority_order_tile'),
+                title: const Text('Prioridades del optimizador'),
+                subtitle: Text(
+                  preferences.priorityOrder
+                      .map(optimizationPriorityLabel)
+                      .join(' → '),
+                ),
+                trailing: TextButton(
+                  key: const ValueKey('edit_priorities'),
+                  onPressed: () =>
+                      _editPriorities(context, ref, preferences),
+                  child: const Text('Editar'),
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                key: const ValueKey('vetoed_tile'),
+                title: const Text('Ingredientes vetados'),
+                subtitle: Text(
+                  _ingredientSetLabel(
+                    preferences.vetoedIngredientIds,
+                    ingredientsById,
+                  ),
+                ),
+                trailing: TextButton(
+                  key: const ValueKey('edit_vetoed'),
+                  onPressed: () => _editIngredientSet(
+                    context,
+                    ref,
+                    preferences,
+                    sorted: sorted,
+                    vetoed: true,
+                  ),
+                  child: const Text('Editar'),
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                key: const ValueKey('preferred_tile'),
+                title: const Text('Ingredientes preferidos'),
+                subtitle: Text(
+                  _ingredientSetLabel(
+                    preferences.preferredIngredientIds,
+                    ingredientsById,
+                  ),
+                ),
+                trailing: TextButton(
+                  key: const ValueKey('edit_preferred'),
+                  onPressed: () => _editIngredientSet(
+                    context,
+                    ref,
+                    preferences,
+                    sorted: sorted,
+                    vetoed: false,
+                  ),
+                  child: const Text('Editar'),
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                key: const ValueKey('default_diners_tile'),
+                title: const Text('Comensales predeterminados'),
+                subtitle: Text(
+                  preferences.defaultDiners == null
+                      ? 'Sin definir'
+                      : '${preferences.defaultDiners}',
+                ),
+                trailing: TextButton(
+                  key: const ValueKey('edit_default_diners'),
+                  onPressed: () =>
+                      _editDefaultDiners(context, ref, preferences),
+                  child: const Text('Editar'),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 12),
@@ -108,6 +207,83 @@ final class SettingsSection extends ConsumerWidget {
         'por ${unitPriceLabel(ingredient.canonicalUnit)}';
   }
 
+  String _ingredientSetLabel(
+    Set<String> ids,
+    Map<String, Ingredient> ingredientsById,
+  ) {
+    if (ids.isEmpty) {
+      return 'Ninguno';
+    }
+    final names = [for (final id in ids) ingredientsById[id]?.name ?? id]
+      ..sort();
+    return names.join(', ');
+  }
+
+  Future<void> _editPriorities(
+    BuildContext context,
+    WidgetRef ref,
+    UserPreferences preferences,
+  ) async {
+    final result = await showDialog<List<OptimizationPriority>>(
+      context: context,
+      builder: (context) =>
+          _PriorityOrderDialog(initial: preferences.priorityOrder),
+    );
+    if (result == null) {
+      return;
+    }
+    await ref
+        .read(userDataProvider.notifier)
+        .savePreferences(preferences.copyWith(priorityOrder: result));
+  }
+
+  Future<void> _editIngredientSet(
+    BuildContext context,
+    WidgetRef ref,
+    UserPreferences preferences, {
+    required List<Ingredient> sorted,
+    required bool vetoed,
+  }) async {
+    final result = await showDialog<Set<String>>(
+      context: context,
+      builder: (context) => _IngredientSetDialog(
+        title: vetoed ? 'Ingredientes vetados' : 'Ingredientes preferidos',
+        ingredients: sorted,
+        selected: vetoed
+            ? preferences.vetoedIngredientIds
+            : preferences.preferredIngredientIds,
+      ),
+    );
+    if (result == null) {
+      return;
+    }
+    final updated = vetoed
+        ? preferences.copyWith(vetoedIngredientIds: result)
+        : preferences.copyWith(preferredIngredientIds: result);
+    await ref.read(userDataProvider.notifier).savePreferences(updated);
+  }
+
+  Future<void> _editDefaultDiners(
+    BuildContext context,
+    WidgetRef ref,
+    UserPreferences preferences,
+  ) async {
+    final result = await showDialog<({int? diners})>(
+      context: context,
+      builder: (context) =>
+          _DefaultDinersDialog(initial: preferences.defaultDiners),
+    );
+    if (result == null) {
+      return;
+    }
+    await ref.read(userDataProvider.notifier).savePreferences(
+      preferences.copyWith(
+        defaultDiners: result.diners,
+        clearDefaultDiners: result.diners == null,
+      ),
+    );
+  }
+
   Future<void> _editBudget(
     BuildContext context,
     WidgetRef ref,
@@ -155,6 +331,211 @@ final class SettingsSection extends ConsumerWidget {
     } else if (result.price != null) {
       await notifier.savePrice(result.price!);
     }
+  }
+}
+
+final class _PriorityOrderDialog extends StatefulWidget {
+  const _PriorityOrderDialog({required this.initial});
+
+  final List<OptimizationPriority> initial;
+
+  @override
+  State<_PriorityOrderDialog> createState() => _PriorityOrderDialogState();
+}
+
+final class _PriorityOrderDialogState extends State<_PriorityOrderDialog> {
+  late final List<OptimizationPriority> _order = [...widget.initial];
+
+  void _move(int index, int delta) {
+    final target = index + delta;
+    if (target < 0 || target >= _order.length) {
+      return;
+    }
+    setState(() {
+      final item = _order.removeAt(index);
+      _order.insert(target, item);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      scrollable: true,
+      title: const Text('Prioridades del optimizador'),
+      content: SizedBox(
+        width: double.maxFinite,
+        height: 360,
+        child: ListView.builder(
+          itemCount: _order.length,
+          itemBuilder: (context, index) {
+            final priority = _order[index];
+            return ListTile(
+              key: ValueKey('priority_row_${priority.code}'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(optimizationPriorityLabel(priority)),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    key: ValueKey('priority_up_${priority.code}'),
+                    tooltip: 'Subir prioridad',
+                    onPressed: index == 0 ? null : () => _move(index, -1),
+                    icon: const Icon(Icons.arrow_upward),
+                  ),
+                  IconButton(
+                    key: ValueKey('priority_down_${priority.code}'),
+                    tooltip: 'Bajar prioridad',
+                    onPressed: index == _order.length - 1
+                        ? null
+                        : () => _move(index, 1),
+                    icon: const Icon(Icons.arrow_downward),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          key: const ValueKey('save_priorities'),
+          onPressed: () => Navigator.pop(context, _order),
+          child: const Text('Guardar'),
+        ),
+      ],
+    );
+  }
+}
+
+final class _IngredientSetDialog extends StatefulWidget {
+  const _IngredientSetDialog({
+    required this.title,
+    required this.ingredients,
+    required this.selected,
+  });
+
+  final String title;
+  final List<Ingredient> ingredients;
+  final Set<String> selected;
+
+  @override
+  State<_IngredientSetDialog> createState() => _IngredientSetDialogState();
+}
+
+final class _IngredientSetDialogState extends State<_IngredientSetDialog> {
+  late final Set<String> _selected = {...widget.selected};
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      scrollable: true,
+      title: Text(widget.title),
+      content: SizedBox(
+        width: double.maxFinite,
+        height: 400,
+        child: ListView.builder(
+          itemCount: widget.ingredients.length,
+          itemBuilder: (context, index) {
+            final ingredient = widget.ingredients[index];
+            return CheckboxListTile(
+              key: ValueKey('ingredient_option_${ingredient.id}'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(ingredient.name),
+              value: _selected.contains(ingredient.id),
+              onChanged: (value) {
+                setState(() {
+                  if (value ?? false) {
+                    _selected.add(ingredient.id);
+                  } else {
+                    _selected.remove(ingredient.id);
+                  }
+                });
+              },
+            );
+          },
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          key: const ValueKey('save_ingredient_set'),
+          onPressed: () => Navigator.pop(context, _selected),
+          child: const Text('Guardar'),
+        ),
+      ],
+    );
+  }
+}
+
+final class _DefaultDinersDialog extends StatefulWidget {
+  const _DefaultDinersDialog({required this.initial});
+
+  final int? initial;
+
+  @override
+  State<_DefaultDinersDialog> createState() => _DefaultDinersDialogState();
+}
+
+final class _DefaultDinersDialogState extends State<_DefaultDinersDialog> {
+  late final TextEditingController _diners = TextEditingController(
+    text: widget.initial?.toString() ?? '',
+  );
+  String? _error;
+
+  @override
+  void dispose() {
+    _diners.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final text = _diners.text.trim();
+    if (text.isEmpty) {
+      Navigator.pop(context, (diners: null));
+      return;
+    }
+    final value = int.tryParse(text);
+    if (value == null || value <= 0) {
+      setState(() => _error = 'Escribe un número positivo de comensales.');
+      return;
+    }
+    Navigator.pop(context, (diners: value));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Comensales predeterminados'),
+      content: TextField(
+        key: const ValueKey('default_diners_field'),
+        controller: _diners,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(
+          labelText: 'Comensales',
+          helperText: 'Déjalo vacío para no proponer un valor.',
+          errorText: _error,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          key: const ValueKey('save_default_diners'),
+          onPressed: _submit,
+          child: const Text('Guardar'),
+        ),
+      ],
+    );
   }
 }
 

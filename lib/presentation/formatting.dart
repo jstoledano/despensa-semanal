@@ -1,3 +1,5 @@
+import 'package:despensa_optimizer/despensa_optimizer.dart';
+
 import '../domain/domain.dart';
 
 String? exactCups(Decimal milliliters) {
@@ -32,6 +34,22 @@ String quantityLabel(Ingredient ingredient, Decimal amount) {
 }
 
 String moneyLabel(Decimal amount) => '\$$amount MXN';
+
+String optimizerMoneyLabel(OptimizerDecimal amount) =>
+    moneyLabel(Decimal.parse(amount.toString()));
+
+String optimizationPriorityLabel(OptimizationPriority priority) {
+  return switch (priority) {
+    OptimizationPriority.cost => 'Gasto estimado',
+    OptimizationPriority.activeTime => 'Tiempo activo',
+    OptimizationPriority.totalTime => 'Tiempo total',
+    OptimizationPriority.ingredientsToBuy => 'Ingredientes por comprar',
+    OptimizationPriority.inventoryUse => 'Aprovechamiento de inventario',
+    OptimizationPriority.leftovers => 'Sobrantes',
+    OptimizationPriority.variety => 'Variedad',
+    OptimizationPriority.preferences => 'Preferencias',
+  };
+}
 
 String unitPriceLabel(CanonicalUnit unit) {
   return unit == CanonicalUnit.piece ? 'pieza' : unit.code;

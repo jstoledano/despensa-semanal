@@ -4,6 +4,7 @@ import 'package:despensa_semanal/domain/domain.dart';
 import 'package:despensa_semanal/domain/shopping.dart';
 import 'package:despensa_semanal/domain/summary.dart';
 import 'package:despensa_semanal/presentation/formatting.dart';
+import 'package:despensa_semanal/presentation/summary/optimizer_section.dart';
 import 'package:despensa_semanal/presentation/summary/pantry_illustration.dart';
 import 'package:despensa_semanal/presentation/summary/summary_charts.dart';
 import 'package:despensa_semanal/presentation/theme/app_theme.dart';
@@ -250,6 +251,13 @@ final class SummarySection extends ConsumerWidget {
                 ),
             ],
           ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        OptimizerSection(
+          ingredients: ingredients,
+          recipes: recipes,
+          snapshot: snapshot,
+          leftoverRecipeIds: {for (final item in allLeftovers) item.recipeId},
         ),
       ],
     );
