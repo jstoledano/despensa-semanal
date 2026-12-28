@@ -32,6 +32,7 @@ final class InventoryMovement {
     validateStableId(ingredientId, field: 'ingredient_id');
     switch (kind) {
       case InventoryMovementKind.entry:
+      case InventoryMovementKind.consumption:
       case InventoryMovementKind.waste:
         if (!quantity.isPositive) {
           throw ArgumentError.value(
@@ -58,6 +59,7 @@ final class InventoryMovement {
 
   Decimal get delta => switch (kind) {
     InventoryMovementKind.entry => quantity,
+    InventoryMovementKind.consumption => -quantity,
     InventoryMovementKind.waste => -quantity,
     InventoryMovementKind.adjustment => quantity,
   };
@@ -84,6 +86,7 @@ final class InventoryMovement {
 enum InventoryMovementKind {
   entry('entry', 'Entrada'),
   adjustment('adjustment', 'Ajuste'),
+  consumption('consumption', 'Consumo'),
   waste('waste', 'Merma');
 
   const InventoryMovementKind(this.code, this.label);
