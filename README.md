@@ -47,7 +47,10 @@ libremente cuánto cocinar, cuándo y cuántas veces consumir una preparación.
   sustituye la atención de un profesional de la salud ni emite
   recomendaciones médicas.
 
-## Alcance de la primera versión
+## Alcance previsto del MVP
+
+La versión 0.2.0+2 cubre solo la parte indicada en **Estado**; esta lista
+describe el alcance objetivo y no funcionalidad ya entregada.
 
 - Catálogo de ingredientes y recetas normalizado, con etiquetas y filtros
   culinarios documentados.
@@ -77,6 +80,42 @@ independiente de Flutter, la base de datos y la red.
 
 ## Estado
 
-Fase M0: estructura mínima del proyecto Flutter para Android. El catálogo, el
-dominio, la persistencia funcional y la interfaz definitiva aún no están
-implementados. El contrato funcional vigente está en `SPEC.md` (versión 2.0).
+Versión **0.2.0+2** en la rama `feature/offline-mvp`: MVP personal offline
+para Android. El contrato funcional vigente está en `SPEC.md` (versión 2.0) y
+los cambios de esta versión en `CHANGELOG.md`.
+
+Implementado y probado localmente:
+
+- Catálogo semilla local validado (`schema_version` 1, `catalog_version` 1):
+  14 ingredientes y 5 recetas en JSON empaquetado (1,801 y 4,187 bytes).
+- Persistencia local SQLite con drift, migraciones incrementales v1–v4 y carga
+  transaccional del catálogo; operación sin conexión.
+- Recetas, variantes reutilizables y sustituciones manuales; planificación
+  libre de lotes, porciones, calendario de consumos, inventario con
+  movimientos y reutilización de sobrantes sin doble consumo.
+- Resumen offline con gráficos accesibles, existencias de porciones, próximos
+  consumos y sugerencias deterministas simples de inventario y sobrantes.
+- Lista de compras con necesidad neta, descuento de inventario, total parcial
+  sin precios completos, presupuesto MXN editable, precios personales por
+  unidad canónica y marcado o registro de compras.
+- Tema culinario, ilustración original e icono launcher vectorial adaptativo
+  original; 88 pruebas automatizadas aprobadas y `flutter analyze` limpio.
+
+Límites conocidos de esta versión:
+
+- El catálogo es una muestra aprobada de 5 recetas y 14 ingredientes; no
+  incluye la guía completa, presentaciones comerciales verificadas, precios de
+  referencia ni equivalencias automáticas entre unidades.
+- No hay sincronización remota de catálogo: la aplicación usa únicamente los
+  assets JSON locales empaquetados.
+- Ajustes solo gestiona presupuesto y precios personales; no incluye
+  ingredientes vetados o preferidos, comensales predeterminados, prioridades
+  configurables ni sincronización.
+- El optimizador (`packages/optimizer`) es un marcador sin lógica; las
+  sugerencias actuales son deterministas y básicas.
+- La conservación se muestra desde `storage_suggestion` cuando está
+  documentada o como «Conservación sin verificar»; no hay alertas de caducidad.
+- No se verificó ejecución en dispositivo Android real; el APK release local
+  está firmado con clave de depuración y no está preparado para tienda.
+- Cuentas, backend/API, iOS, publicación en tienda, publicidad, suscripciones
+  e IA permanecen fuera de esta versión.
